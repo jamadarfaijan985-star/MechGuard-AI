@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MECHGUARD AI — Complete System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+<style>
+/* ══════════════════════════════════════════
+   PAGE MANAGER — which page is visible
+══════════════════════════════════════════ */
+#landingPage { display: block; }
+#appPage     { display: none; }
+
+/* ══════════════════════════════════════════
+   LANDING PAGE STYLES
+══════════════════════════════════════════ */
+:root {
+  --cyan: #00f5ff;
+  --cyan-dim: #00b8c8;
+  --cyan-glow: rgba(0,245,255,0.18);
+  --cyan-faint: rgba(0,245,255,0.06);
+  --bg: #050a0f;
+  --card-bg: rgba(0,245,255,0.04);
+  --border: rgba(0,245,255,0.15);
+  --text: #c8eef2;
+  --muted: #5a8a92;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+#landingPage {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 18px;
+  overflow-x: hidden;
+  min-height: 100vh;
+  cursor: crosshair;
+}
+
+.grid-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(0,245,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,245,255,0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  animation: gridPulse 8s ease-in-out infinite;
+}
+.grid-bg::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 20%, rgba(0,245,255,0.07) 0%, transparent 70%);
+  animation: auroraShift 12s ease-in-out infinite alternate;
+}
+@keyframes gridPulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+@keyframes auroraShift { 0%{transform:scale(1) translateY(0);opacity:0.8} 100%{transform:scale(1.1) translateY(-30px);opacity:1} }
+
+.scanline {
+  position: fixed; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  opacity: 0.18; z-index: 1;
+  animation: scanMove 7s linear infinite;
+}
+@keyframes scanMove { 0%{top:-4px} 100%{top:100vh} }
+
+nav {
+  position: fixed; top:0; left:0; right:0; z-index:100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 22px 60px;
+  background: rgba(5,10,15,0.7); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo { font-family:'Orbitron',monospace; font-size:1.15rem; font-weight:900; letter-spacing:0.15em; color:var(--cyan); text-shadow:0 0 20px var(--cyan); text-decoration:none; cursor:pointer; }
+.nav-links { display:flex; gap:40px; list-style:none; }
+.nav-links a { font-family:'Rajdhani',sans-serif; font-weight:600; font-size:0.85rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); text-decoration:none; transition:color .2s,text-shadow .2s; }
+.nav-links a:hover { color:var(--cyan); text-shadow:0 0 12px var(--cyan); }
+.nav-cta { font-family:'Orbitron',monospace; font-size:0.72rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:var(--cyan); border:1px solid var(--cyan); padding:9px 24px; background:transparent; cursor:pointer; text-decoration:none; transition:background .2s,box-shadow .2s,color .2s; }
+.nav-cta:hover { background:var(--cyan); color:var(--bg); box-shadow:0 0 28px var(--cyan); }
+
+.hero { position:relative; z-index:2; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:120px 40px 80px; }
+.hero-badge { display:inline-flex; align-items:center; gap:8px; font-family:'Orbitron',monospace; font-size:0.65rem; letter-spacing:0.2em; color:var(--cyan); border:1px solid var(--border); padding:7px 20px; margin-bottom:36px; background:var(--cyan-faint); animation:fadeSlideDown 0.8s ease both; }
+.hero-badge::before { content:''; display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--cyan); box-shadow:0 0 10px var(--cyan); animation:blink 1.4s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+.hero-title { font-family:'Orbitron',monospace; font-size:clamp(3.4rem,10vw,7.5rem); font-weight:900; letter-spacing:0.06em; line-height:1; color:#fff; text-shadow:0 0 40px var(--cyan),0 0 80px rgba(0,245,255,0.35),0 0 160px rgba(0,245,255,0.12); animation:fadeSlideUp 0.9s 0.15s ease both; }
+.hero-title span { color:var(--cyan); filter:drop-shadow(0 0 24px var(--cyan)); }
+.hero-subtitle { font-family:'Rajdhani',sans-serif; font-size:clamp(1.1rem,2.5vw,1.5rem); font-weight:300; letter-spacing:0.3em; text-transform:uppercase; color:var(--muted); margin-top:18px; margin-bottom:50px; animation:fadeSlideUp 0.9s 0.3s ease both; }
+.hero-cta { font-family:'Orbitron',monospace; font-size:0.9rem; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:var(--bg); background:var(--cyan); border:none; padding:18px 54px; cursor:pointer; display:inline-block; position:relative; clip-path:polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%); box-shadow:0 0 40px rgba(0,245,255,0.5),inset 0 0 20px rgba(255,255,255,0.1); transition:box-shadow .25s,transform .2s,filter .2s; animation:fadeSlideUp 0.9s 0.45s ease both; text-decoration:none; }
+.hero-cta:hover { box-shadow:0 0 70px rgba(0,245,255,0.8),inset 0 0 30px rgba(255,255,255,0.15); transform:translateY(-2px) scale(1.03); filter:brightness(1.1); }
+.hero-cta:active { transform:scale(0.98); }
+.hero-cta::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent 30%,rgba(255,255,255,0.25) 50%,transparent 70%); transform:translateX(-100%); transition:transform 0.5s; }
+.hero-cta:hover::after { transform:translateX(100%); }
+.hero-stats { display:flex; gap:60px; margin-top:72px; animation:fadeSlideUp 0.9s 0.6s ease both; }
+.stat { display:flex; flex-direction:column; align-items:center; gap:4px; }
+.stat-num { font-family:'Orbitron',monospace; font-size:1.8rem; font-weight:900; color:var(--cyan); text-shadow:0 0 16px var(--cyan); }
+.stat-label { font-size:0.75rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted); }
+
+.divider { position:relative; z-index:2; display:flex; align-items:center; gap:20px; padding:0 60px; margin:10px 0 80px; }
+.divider-line { flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--border),transparent); }
+.divider-icon { font-family:'Orbitron',monospace; font-size:0.65rem; letter-spacing:0.2em; color:var(--muted); }
+
+.features { position:relative; z-index:2; padding:0 60px 120px; max-width:1200px; margin:0 auto; }
+.section-label { font-family:'Orbitron',monospace; font-size:0.65rem; letter-spacing:0.25em; color:var(--cyan); text-transform:uppercase; text-align:center; margin-bottom:16px; opacity:0.8; }
+.section-title { font-family:'Orbitron',monospace; font-size:clamp(1.6rem,3.5vw,2.4rem); font-weight:700; text-align:center; color:#fff; letter-spacing:0.05em; margin-bottom:70px; text-shadow:0 0 30px rgba(0,245,255,0.2); }
+.features-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+.feat-card { background:var(--card-bg); border:1px solid var(--border); padding:46px 36px; position:relative; overflow:hidden; transition:border-color .3s,transform .3s,box-shadow .3s; clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px)); }
+.feat-card::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(0,245,255,0.08) 0%,transparent 70%); opacity:0; transition:opacity .4s; }
+.feat-card:hover { border-color:var(--cyan); transform:translateY(-6px); box-shadow:0 0 40px rgba(0,245,255,0.12),0 20px 60px rgba(0,0,0,0.5); }
+.feat-card:hover::before { opacity:1; }
+.feat-card::after { content:''; position:absolute; top:-1px; right:-1px; width:20px; height:20px; background:var(--cyan); clip-path:polygon(0 0,100% 0,100% 100%); opacity:0.7; transition:opacity .3s; }
+.feat-card:hover::after { opacity:1; }
+.feat-icon { width:64px; height:64px; margin-bottom:28px; position:relative; }
+.feat-icon svg { width:100%; height:100%; filter:drop-shadow(0 0 12px var(--cyan)); transition:filter .3s; }
+.feat-card:hover .feat-icon svg { filter:drop-shadow(0 0 24px var(--cyan)) drop-shadow(0 0 48px rgba(0,245,255,0.5)); }
+.feat-title { font-family:'Orbitron',monospace; font-size:1.05rem; font-weight:700; letter-spacing:0.08em; color:#fff; margin-bottom:14px; }
+.feat-desc { font-family:'Rajdhani',sans-serif; font-size:0.95rem; line-height:1.7; color:var(--muted); }
+.feat-tag { display:inline-block; margin-top:24px; font-family:'Orbitron',monospace; font-size:0.6rem; letter-spacing:0.15em; color:var(--cyan); background:rgba(0,245,255,0.08); border:1px solid rgba(0,245,255,0.2); padding:4px 12px; }
+
+.how { position:relative; z-index:2; padding:0 60px 120px; max-width:1000px; margin:0 auto; }
+.steps { display:flex; flex-direction:column; gap:0; position:relative; }
+.steps::before { content:''; position:absolute; left:28px; top:0; bottom:0; width:1px; background:linear-gradient(180deg,transparent,var(--cyan),transparent); }
+.step { display:flex; gap:40px; align-items:flex-start; padding:36px 0 36px 10px; border-bottom:1px solid rgba(0,245,255,0.07); }
+.step:last-child { border-bottom:none; }
+.step-num { width:56px; height:56px; border:1px solid var(--cyan); display:flex; align-items:center; justify-content:center; font-family:'Orbitron',monospace; font-size:1rem; font-weight:900; color:var(--cyan); text-shadow:0 0 12px var(--cyan); background:var(--bg); flex-shrink:0; position:relative; z-index:1; transition:background .3s,box-shadow .3s; }
+.step:hover .step-num { background:var(--cyan-faint); box-shadow:0 0 24px var(--cyan); }
+.step-content h3 { font-family:'Orbitron',monospace; font-size:1rem; font-weight:700; color:#fff; letter-spacing:0.06em; margin-bottom:8px; }
+.step-content p { font-family:'Rajdhani',sans-serif; font-size:0.95rem; color:var(--muted); line-height:1.7; }
+
+.cta-banner { position:relative; z-index:2; margin:0 60px 100px; border:1px solid var(--cyan); padding:72px 60px; text-align:center; background:linear-gradient(135deg,rgba(0,245,255,0.06) 0%,rgba(0,245,255,0.02) 100%); box-shadow:0 0 60px rgba(0,245,255,0.08),inset 0 0 60px rgba(0,245,255,0.03); clip-path:polygon(24px 0%,100% 0%,calc(100% - 24px) 100%,0% 100%); overflow:hidden; }
+.cta-banner::before { content:''; position:absolute; top:-2px; left:50%; transform:translateX(-50%); width:40%; height:2px; background:linear-gradient(90deg,transparent,var(--cyan),transparent); }
+.cta-banner h2 { font-family:'Orbitron',monospace; font-size:clamp(1.6rem,3vw,2.4rem); font-weight:900; color:#fff; letter-spacing:0.06em; margin-bottom:16px; text-shadow:0 0 30px rgba(0,245,255,0.3); }
+.cta-banner p { font-family:'Rajdhani',sans-serif; font-size:1.05rem; color:var(--muted); margin-bottom:40px; letter-spacing:0.05em; }
+
+footer { position:relative; z-index:2; border-top:1px solid var(--border); padding:30px 60px; display:flex; align-items:center; justify-content:space-between; }
+.footer-logo { font-family:'Orbitron',monospace; font-size:0.85rem; font-weight:900; letter-spacing:0.15em; color:var(--cyan); opacity:0.6; }
+.footer-copy { font-family:'Rajdhani',sans-serif; font-size:0.8rem; letter-spacing:0.1em; color:var(--muted); opacity:0.5; }
+
+@keyframes fadeSlideDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeSlideUp   { from{opacity:0;transform:translateY(30px)}  to{opacity:1;transform:translateY(0)} }
+.reveal { opacity:0; transform:translateY(36px); transition:opacity .7s ease,transform .7s ease; }
+.reveal.visible { opacity:1; transform:none; }
+.reveal:nth-child(2){transition-delay:.12s} .reveal:nth-child(3){transition-delay:.24s}
+
+@media (max-width:900px) {
+  nav{padding:18px 24px;} .nav-links{display:none;}
+  .features,.how{padding-left:24px;padding-right:24px;}
+  .features-grid{grid-template-columns:1fr;}
+  .cta-banner{margin:0 24px 80px;padding:48px 30px;}
+  footer{padding:24px;flex-direction:column;gap:10px;}
+  .hero-stats{gap:32px;flex-wrap:wrap;justify-content:center;}
+}
+
+/* ══════════════════════════════════════════
+   APP PAGE STYLES (Login + Dashboard)
+══════════════════════════════════════════ */
+#appPage {
+  --app-bg:     #060c14;
+  --app-panel:  #0c1624;
+  --app-panel2: #111e30;
+  --app-border: #1a2e45;
+  --app-cyan:   #00d4ff;
+  --app-cyan2:  #00aacc;
+  --app-accent: #f5820a;
+  --app-red:    #f03e3e;
+  --app-green:  #22d87a;
+  --app-blue:   #3b9eff;
+  --app-purple: #9b6dff;
+  --app-ir:     #ff6b9d;
+  --app-text:   #e0eaf8;
+  --app-muted:  #4a6280;
+  background: #060c14;
+  color: #e0eaf8;
+  font-family: 'Rajdhani', sans-serif;
+  min-height: 100vh;
+}
+
+#loginPage { display:flex; }
+#dashPage  { display:none; }
+
+#loginPage {
+  min-height:100vh; width:100%; position:relative; overflow:hidden;
+  align-items:center; justify-content:center; flex-direction:column;
+}
+.login-bg { position:absolute; inset:0; z-index:0; background:linear-gradient(180deg,#020810 0%,#060c18 40%,#030a14 100%); overflow:hidden; }
+.login-bg::before { content:''; position:absolute; top:0; left:50%; transform:translateX(-50%); width:60%; height:3px; background:linear-gradient(90deg,transparent,rgba(0,212,255,0.15),rgba(255,255,255,0.25),rgba(0,212,255,0.15),transparent); box-shadow:0 0 40px 10px rgba(180,220,255,0.08); }
+.grid-persp { position:absolute; inset:0; background-image:linear-gradient(rgba(0,212,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.04) 1px,transparent 1px); background-size:60px 60px; transform:perspective(600px) rotateX(55deg) scaleX(1.4); transform-origin:50% 100%; opacity:.7; }
+.glow-left  { position:absolute; left:-10%; top:20%; width:400px; height:400px; border-radius:50%; background:radial-gradient(ellipse,rgba(0,80,120,0.25),transparent 70%); filter:blur(40px); }
+.glow-right { position:absolute; right:-10%; top:30%; width:350px; height:350px; border-radius:50%; background:radial-gradient(ellipse,rgba(0,40,80,0.2),transparent 70%); filter:blur(40px); }
+.scanlines  { position:absolute; inset:0; background:repeating-linear-gradient(180deg,transparent 0px,transparent 3px,rgba(0,0,0,0.06) 3px,rgba(0,0,0,0.06) 4px); pointer-events:none; z-index:1; }
+.login-card { position:relative; z-index:10; width:100%; max-width:460px; margin:auto; padding:40px 44px 36px; background:rgba(8,16,28,0.88); border:1px solid rgba(0,212,255,0.12); border-radius:12px; box-shadow:0 0 0 1px rgba(0,212,255,0.06),0 20px 60px rgba(0,0,0,0.6),0 0 80px rgba(0,100,180,0.08); backdrop-filter:blur(20px); }
+.login-brand { display:flex; flex-direction:column; align-items:center; margin-bottom:32px; }
+.login-logo { width:76px; height:76px; background:linear-gradient(145deg,#0f2035,#0a1825); border:1px solid rgba(0,212,255,0.2); border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:34px; margin-bottom:18px; box-shadow:0 0 24px rgba(0,212,255,0.15),inset 0 1px 0 rgba(255,255,255,0.05); animation:logoPulse 3s ease-in-out infinite; }
+@keyframes logoPulse { 0%,100%{box-shadow:0 0 20px rgba(0,212,255,0.12),inset 0 1px 0 rgba(255,255,255,0.05)} 50%{box-shadow:0 0 40px rgba(0,212,255,0.28),inset 0 1px 0 rgba(255,255,255,0.05)} }
+.login-brand-name { font-family:'Orbitron',monospace; font-size:1.8rem; font-weight:800; letter-spacing:5px; color:#fff; text-align:center; }
+.login-brand-sub  { font-family:'Share Tech Mono',monospace; font-size:.65rem; letter-spacing:3px; color:#00d4ff; margin-top:6px; text-align:center; text-transform:uppercase; }
+.lf-label { font-family:'Rajdhani',sans-serif; font-size:.9rem; font-weight:600; color:rgba(200,220,240,0.7); margin-bottom:8px; display:block; letter-spacing:.5px; }
+.lf-group { margin-bottom:18px; }
+.lf-wrap  { position:relative; display:flex; align-items:center; }
+.lf-icon  { position:absolute; left:14px; color:rgba(120,160,200,0.5); font-size:15px; pointer-events:none; font-style:normal; }
+.lf-input { width:100%; background:rgba(4,12,22,0.7); border:1px solid rgba(0,212,255,0.13); color:#e0eaf8; font-family:'Share Tech Mono',monospace; font-size:.85rem; letter-spacing:1px; padding:13px 14px 13px 42px; border-radius:7px; outline:none; transition:border-color .25s,box-shadow .25s; }
+.lf-input::placeholder { color:rgba(120,160,200,0.35); }
+.lf-input:focus { border-color:rgba(0,212,255,0.45); box-shadow:0 0 0 3px rgba(0,212,255,0.08); }
+.lf-eye { position:absolute; right:13px; background:none; border:none; color:rgba(120,160,200,0.45); cursor:pointer; font-size:14px; transition:color .2s; }
+.lf-eye:hover { color:#00d4ff; }
+.lf-error { display:none; align-items:center; gap:8px; padding:9px 14px; background:rgba(240,62,62,0.08); border:1px solid rgba(240,62,62,0.25); border-radius:6px; font-family:'Share Tech Mono',monospace; font-size:.68rem; color:#f87171; letter-spacing:.5px; margin-bottom:16px; }
+.lf-error.show { display:flex; }
+.lf-btn { width:100%; background:#00d4ff; border:none; color:#000; font-family:'Orbitron',monospace; font-size:.78rem; font-weight:800; letter-spacing:4px; padding:15px; border-radius:7px; cursor:pointer; position:relative; overflow:hidden; transition:transform .15s,box-shadow .2s,background .2s; text-transform:uppercase; }
+.lf-btn:hover { background:#00eeff; transform:translateY(-1px); box-shadow:0 8px 32px rgba(0,212,255,0.4); }
+.lf-btn .shimmer { position:absolute; inset:0; background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,0.2) 50%,transparent 100%); transform:translateX(-100%); transition:transform .4s; }
+.lf-btn:hover .shimmer { transform:translateX(100%); }
+.demo-box { margin-top:20px; padding:16px 18px; background:rgba(4,12,22,0.6); border:1px solid rgba(0,212,255,0.1); border-radius:8px; }
+.demo-box-title { font-family:'Rajdhani',sans-serif; font-size:.85rem; font-weight:700; color:#e0eaf8; margin-bottom:12px; }
+.demo-row  { display:flex; justify-content:space-between; align-items:center; padding:4px 0; }
+.demo-role { font-family:'Rajdhani',sans-serif; font-size:.82rem; color:rgba(160,190,220,0.7); }
+.demo-cred { font-family:'Share Tech Mono',monospace; font-size:.72rem; color:#00d4ff; letter-spacing:1px; cursor:pointer; transition:color .2s; }
+.demo-cred:hover { color:#00eeff; }
+.loading-overlay { display:none; position:fixed; inset:0; z-index:999; background:#060c14; flex-direction:column; align-items:center; justify-content:center; gap:20px; }
+.loading-overlay.show { display:flex; }
+.loading-logo  { font-size:3rem; animation:spinZ 1.2s linear infinite; }
+@keyframes spinZ { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+.loading-brand { font-family:'Orbitron',monospace; font-size:1.4rem; font-weight:800; letter-spacing:4px; color:#00d4ff; }
+.loading-msg   { font-family:'Share Tech Mono',monospace; font-size:.68rem; color:#4a6280; letter-spacing:2px; text-transform:uppercase; }
+.loading-bar-wrap { width:220px; height:2px; background:#111e30; border-radius:2px; overflow:hidden; }
+.loading-bar { height:100%; background:linear-gradient(90deg,#00aacc,#00d4ff); border-radius:2px; animation:loadBar 1.5s ease forwards; }
+@keyframes loadBar { from{width:0} to{width:100%} }
+
+#dashPage { flex-direction:column; min-height:100vh; padding:20px; background-image:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(245,130,10,0.07),transparent),repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(42,48,69,0.3) 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(42,48,69,0.3) 40px); }
+.header { display:flex; align-items:center; justify-content:space-between; padding:18px 28px; background:#131720; border:1px solid #2a3045; border-top:3px solid #f5820a; margin-bottom:16px; position:relative; overflow:hidden; border-radius:4px; }
+.header::before { content:''; position:absolute; inset:0; background:linear-gradient(90deg,rgba(245,130,10,0.05) 0%,transparent 60%); pointer-events:none; }
+.header-left  { display:flex; align-items:center; gap:16px; }
+.machine-icon { width:52px; height:52px; background:linear-gradient(135deg,#f5820a,#c96800); border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:26px; box-shadow:0 0 20px rgba(245,130,10,0.4); }
+.header-title    { font-family:'Orbitron',monospace; font-size:1.4rem; font-weight:800; letter-spacing:2px; color:#e8ecf4; }
+.header-subtitle { font-family:'Share Tech Mono',monospace; font-size:.75rem; color:#f5820a; margin-top:3px; letter-spacing:1px; }
+.header-right { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.user-chip { display:flex; align-items:center; gap:10px; padding:7px 14px; background:#1a1f2e; border:1px solid #2a3045; border-radius:4px; font-family:'Share Tech Mono',monospace; font-size:.68rem; color:#e8ecf4; letter-spacing:.5px; }
+.user-avatar { width:26px; height:26px; background:linear-gradient(135deg,#f5820a,#c96800); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#fff; font-family:'Orbitron',monospace; }
+.status-pill { display:flex; align-items:center; gap:8px; padding:7px 14px; background:rgba(34,216,122,0.1); border:1px solid rgba(34,216,122,0.3); border-radius:4px; font-family:'Share Tech Mono',monospace; font-size:.7rem; color:#22d87a; letter-spacing:1px; }
+.status-dot { width:8px; height:8px; border-radius:50%; background:#22d87a; animation:pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(34,216,122,.6)} 50%{opacity:.6;box-shadow:0 0 0 6px rgba(34,216,122,0)} }
+.live-clock { font-family:'Share Tech Mono',monospace; font-size:1.1rem; color:#ffb84d; letter-spacing:2px; }
+.logout-btn { background:none; border:1px solid #2a3045; color:#6b7590; font-family:'Share Tech Mono',monospace; font-size:.65rem; letter-spacing:1px; padding:7px 14px; border-radius:4px; cursor:pointer; transition:all .2s; }
+.logout-btn:hover { border-color:#f03e3e; color:#f03e3e; }
+
+.esp-banner { display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:#0e1824; border:1px solid #1a2e45; border-left:3px solid #00d4ff; border-radius:6px; padding:12px 20px; margin-bottom:14px; }
+.esp-banner-label { font-family:'Orbitron',monospace; font-size:.65rem; letter-spacing:2px; color:#00d4ff; white-space:nowrap; }
+.esp-ip-row { display:flex; align-items:center; gap:8px; flex:1; min-width:260px; }
+.esp-ip-lbl   { font-family:'Share Tech Mono',monospace; font-size:.68rem; color:#4a6280; letter-spacing:1px; }
+.esp-ip-input { background:#060c14; border:1px solid #1a2e45; color:#e0eaf8; font-family:'Share Tech Mono',monospace; font-size:.78rem; padding:7px 12px; border-radius:4px; outline:none; width:175px; letter-spacing:1px; transition:border-color .2s; }
+.esp-ip-input:focus { border-color:#00d4ff; }
+.btn-connect   { background:linear-gradient(135deg,#00aacc,#00d4ff); border:none; color:#000; font-family:'Orbitron',monospace; font-size:.6rem; font-weight:800; letter-spacing:2px; padding:8px 16px; border-radius:4px; cursor:pointer; transition:opacity .2s; }
+.btn-connect:hover { opacity:.85; }
+.btn-reset-ir  { background:rgba(255,107,157,0.15); border:1px solid rgba(255,107,157,0.35); color:#ff6b9d; font-family:'Share Tech Mono',monospace; font-size:.62rem; letter-spacing:1px; padding:7px 12px; border-radius:4px; cursor:pointer; transition:background .2s; }
+.btn-reset-ir:hover { background:rgba(255,107,157,0.25); }
+.btn-reset-vib { background:rgba(59,158,255,0.15); border:1px solid rgba(59,158,255,0.35); color:#3b9eff; font-family:'Share Tech Mono',monospace; font-size:.62rem; letter-spacing:1px; padding:7px 12px; border-radius:4px; cursor:pointer; transition:background .2s; }
+.btn-reset-vib:hover { background:rgba(59,158,255,0.25); }
+.conn-pill { display:flex; align-items:center; gap:8px; padding:6px 14px; background:rgba(240,62,62,0.08); border:1px solid rgba(240,62,62,0.3); border-radius:4px; transition:all .3s; }
+.conn-dot  { width:8px; height:8px; border-radius:50%; background:#f03e3e; animation:pulse 1.5s infinite; }
+.conn-text { font-family:'Share Tech Mono',monospace; font-size:.65rem; color:#f03e3e; letter-spacing:1px; }
+.ip-status { font-family:'Share Tech Mono',monospace; font-size:.63rem; color:#ffb84d; letter-spacing:.5px; }
+
+.kpi-row { display:grid; grid-template-columns:repeat(7,1fr); gap:10px; margin-bottom:16px; }
+.kpi-card { background:#131720; border:1px solid #2a3045; border-radius:6px; padding:16px 14px; position:relative; overflow:hidden; transition:border-color .2s; cursor:default; }
+.kpi-card:hover { border-color:#f5820a; }
+.kpi-card::after { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; }
+.kpi-card.c-orange::after{background:#f5820a} .kpi-card.c-red::after{background:#f03e3e}
+.kpi-card.c-blue::after{background:#3b9eff}   .kpi-card.c-purple::after{background:#9b6dff}
+.kpi-card.c-green::after{background:#22d87a}  .kpi-card.c-cyan::after{background:#00d4ff}
+.kpi-card.c-ir::after{background:#ff6b9d}
+.kpi-label { font-family:'Share Tech Mono',monospace; font-size:.6rem; color:#6b7590; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:6px; }
+.kpi-value { font-family:'Orbitron',monospace; font-size:1.7rem; font-weight:800; line-height:1; }
+.kpi-card.c-orange .kpi-value{color:#ffb84d} .kpi-card.c-red .kpi-value{color:#f03e3e}
+.kpi-card.c-blue   .kpi-value{color:#3b9eff} .kpi-card.c-purple .kpi-value{color:#9b6dff}
+.kpi-card.c-green  .kpi-value{color:#22d87a} .kpi-card.c-cyan .kpi-value{color:#00d4ff}
+.kpi-card.c-ir     .kpi-value{color:#ff6b9d}
+.kpi-unit { font-family:'Share Tech Mono',monospace; font-size:.58rem; color:#6b7590; margin-top:4px; }
+.kpi-bg-icon { position:absolute; right:10px; bottom:6px; font-size:2rem; opacity:.06; }
+.kpi-badge { display:inline-block; margin-top:4px; padding:2px 7px; border-radius:3px; font-family:'Share Tech Mono',monospace; font-size:.56rem; letter-spacing:1px; }
+.kpi-badge.ok{background:rgba(34,216,122,0.12);color:#22d87a}
+.kpi-badge.warn{background:rgba(255,184,77,0.12);color:#ffb84d}
+.kpi-badge.crit{background:rgba(240,62,62,0.12);color:#f03e3e}
+.kpi-badge.ir-on{background:rgba(255,107,157,0.15);color:#ff6b9d}
+.kpi-badge.ir-off{background:rgba(34,216,122,0.1);color:#22d87a}
+
+.main-grid { display:grid; grid-template-columns:1fr 1fr 320px; gap:14px; margin-bottom:14px; }
+.panel-title { font-family:'Orbitron',monospace; font-size:.72rem; letter-spacing:3px; color:#6b7590; text-transform:uppercase; padding-bottom:12px; border-bottom:1px solid #2a3045; margin-bottom:14px; }
+.panel-title span { color:#f5820a; }
+
+.gauges-panel { background:#131720; border:1px solid #2a3045; border-radius:6px; padding:16px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+.gauges-panel .panel-title { grid-column:1/-1; }
+.gauge-wrap { display:flex; flex-direction:column; align-items:center; gap:5px; }
+.gauge-svg-wrap { position:relative; width:128px; height:128px; }
+.gauge-svg-wrap svg { transform:rotate(-90deg); }
+.gauge-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.g-icon  { font-size:1.3rem; margin-bottom:1px; }
+.g-val   { font-family:'Orbitron',monospace; font-size:1.1rem; font-weight:800; line-height:1; }
+.g-name  { font-family:'Share Tech Mono',monospace; font-size:.6rem; letter-spacing:1.5px; color:#6b7590; text-transform:uppercase; text-align:center; }
+.g-range { font-family:'Share Tech Mono',monospace; font-size:.55rem; color:#2a3045; }
+.gauge-track { fill:none; stroke:#1a1f2e; stroke-width:13; }
+.gauge-fill  { fill:none; stroke-width:13; stroke-linecap:round; transition:stroke-dashoffset 1s ease; }
+.ir-beam-indicator { display:flex; align-items:center; gap:6px; margin-top:4px; padding:3px 10px; border-radius:3px; font-family:'Share Tech Mono',monospace; font-size:.6rem; letter-spacing:1px; transition:all .3s; }
+.ir-beam-indicator.clear   { background:rgba(34,216,122,0.1); color:#22d87a; }
+.ir-beam-indicator.blocked { background:rgba(255,107,157,0.15); color:#ff6b9d; animation:beamFlash .8s ease-in-out infinite; }
+@keyframes beamFlash { 0%,100%{opacity:1} 50%{opacity:.5} }
+.ir-beam-dot { width:7px; height:7px; border-radius:50%; }
+.ir-beam-indicator.clear   .ir-beam-dot { background:#22d87a; }
+.ir-beam-indicator.blocked .ir-beam-dot { background:#ff6b9d; }
+
+.chart-panel { background:#131720; border:1px solid #2a3045; border-radius:6px; padding:16px; }
+.chart-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid #2a3045; }
+.chart-title { font-family:'Orbitron',monospace; font-size:.72rem; letter-spacing:3px; color:#6b7590; text-transform:uppercase; }
+.chart-title span { color:#f5820a; }
+.time-selector { background:#1a1f2e; border:1px solid #2a3045; color:#e8ecf4; padding:5px 10px; border-radius:4px; font-family:'Share Tech Mono',monospace; font-size:.68rem; cursor:pointer; letter-spacing:1px; }
+.chart-area { height:200px; position:relative; }
+
+.sidebar { display:flex; flex-direction:column; gap:14px; grid-row:span 2; }
+.side-card { background:#131720; border:1px solid #2a3045; border-radius:6px; padding:16px 18px; flex:1; }
+.health-big { display:flex; flex-direction:column; align-items:center; padding:10px 0; }
+.health-ring-wrap { position:relative; width:150px; height:150px; }
+.health-ring-wrap svg { transform:rotate(-90deg); }
+.health-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.health-pct   { font-family:'Orbitron',monospace; font-size:2rem; font-weight:800; color:#22d87a; }
+.health-lbl   { font-family:'Share Tech Mono',monospace; font-size:.6rem; letter-spacing:1.5px; color:#6b7590; text-transform:uppercase; margin-top:4px; }
+.health-badge { display:inline-flex; align-items:center; gap:8px; margin-top:12px; padding:7px 14px; background:rgba(34,216,122,0.1); border:1px solid rgba(34,216,122,0.25); border-radius:4px; font-family:'Share Tech Mono',monospace; font-size:.7rem; color:#22d87a; letter-spacing:1px; }
+.health-badge.warn { background:rgba(251,146,60,0.1); border-color:rgba(251,146,60,0.25); color:#fb923c; }
+.health-badge.crit { background:rgba(240,62,62,0.1); border-color:rgba(240,62,62,0.25); color:#f03e3e; }
+.mini-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.mini-stat     { background:#1a1f2e; border:1px solid #2a3045; border-radius:4px; padding:9px; text-align:center; }
+.mini-stat-lbl { font-family:'Share Tech Mono',monospace; font-size:.58rem; color:#6b7590; letter-spacing:1px; text-transform:uppercase; margin-bottom:3px; }
+.mini-stat-val { font-family:'Orbitron',monospace; font-size:1rem; font-weight:800; color:#ffb84d; }
+
+.bottom-row  { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.today-stats { background:#131720; border:1px solid #2a3045; border-radius:6px; padding:18px; }
+.stats-grid  { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px; }
+.stat6     { background:#1a1f2e; border:1px solid #2a3045; border-radius:4px; padding:11px; text-align:center; }
+.stat6-lbl { font-family:'Share Tech Mono',monospace; font-size:.58rem; color:#6b7590; letter-spacing:1px; text-transform:uppercase; margin-bottom:4px; }
+.stat6-val { font-family:'Orbitron',monospace; font-size:1.1rem; font-weight:800; color:#ffb84d; }
+.alert-strip { display:flex; align-items:center; gap:12px; padding:10px 16px; background:rgba(240,62,62,0.08); border:1px solid rgba(240,62,62,0.2); border-radius:4px; font-family:'Share Tech Mono',monospace; font-size:.68rem; color:#f87171; letter-spacing:.5px; margin-top:10px; transition:all .4s; }
+.alert-dot { width:7px; height:7px; border-radius:50%; background:#f03e3e; animation:pulse 1s infinite; flex-shrink:0; }
+
+.sched-item { display:flex; align-items:center; gap:12px; padding:11px 12px; background:#1a1f2e; border:1px solid #2a3045; border-left:3px solid #f5820a; border-radius:4px; margin-bottom:10px; cursor:pointer; transition:all .2s; }
+.sched-item:hover { border-left-color:#ffb84d; background:#1e2638; }
+.sched-icon { font-size:1.2rem; }
+.sched-tag  { font-family:'Share Tech Mono',monospace; font-size:.6rem; color:#6b7590; letter-spacing:1px; text-transform:uppercase; margin-bottom:3px; }
+.sched-date { font-family:'Rajdhani',sans-serif; font-size:.95rem; font-weight:700; color:#e8ecf4; }
+.sched-days { font-family:'Share Tech Mono',monospace; font-size:.6rem; color:#f5820a; margin-top:2px; }
+.sched-cal  { font-size:1rem; opacity:.4; }
+.prog-bar   { background:#1a1f2e; height:6px; border-radius:3px; overflow:hidden; margin:10px 0 5px; }
+.prog-fill  { height:100%; background:linear-gradient(90deg,#f5820a,#ffb84d); border-radius:3px; transition:width 1s ease; }
+.prog-label { font-family:'Share Tech Mono',monospace; font-size:.6rem; color:#6b7590; letter-spacing:1px; }
+
+.cal-overlay { display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.65); align-items:center; justify-content:center; backdrop-filter:blur(3px); }
+.cal-overlay.open { display:flex; }
+.cal-modal { background:#0e1520; border:1px solid rgba(0,212,255,0.25); border-radius:10px; padding:20px; width:290px; box-shadow:0 0 40px rgba(0,212,255,0.12),0 20px 60px rgba(0,0,0,0.7); }
+.cal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+.cal-month-label { font-family:'Orbitron',monospace; font-size:.78rem; font-weight:700; letter-spacing:2px; color:#e8ecf4; }
+.cal-nav { background:none; border:1px solid #2a3045; color:#00d4ff; font-size:1.2rem; line-height:1; width:28px; height:28px; border-radius:5px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.cal-nav:hover { background:rgba(0,212,255,0.1); }
+.cal-year-row { display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:12px; }
+.cal-yr-btn { background:none; border:none; color:#6b7590; font-size:.9rem; cursor:pointer; letter-spacing:-2px; }
+.cal-yr-btn:hover { color:#00d4ff; }
+.cal-yr-lbl { font-family:'Share Tech Mono',monospace; font-size:.85rem; color:#ffb84d; letter-spacing:2px; }
+.cal-weekdays { display:grid; grid-template-columns:repeat(7,1fr); margin-bottom:6px; }
+.cal-weekdays span { font-family:'Share Tech Mono',monospace; font-size:.58rem; color:#4a6280; text-align:center; letter-spacing:1px; padding:4px 0; }
+.cal-days { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
+.cal-day { aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-family:'Share Tech Mono',monospace; font-size:.7rem; border-radius:5px; cursor:pointer; color:#c8d8e8; border:1px solid transparent; }
+.cal-day:hover { background:rgba(0,212,255,0.15); border-color:rgba(0,212,255,0.3); color:#00d4ff; }
+.cal-day.today    { border-color:rgba(245,130,10,0.5); color:#ffb84d; }
+.cal-day.selected { background:rgba(0,212,255,0.25); border-color:#00d4ff; color:#00d4ff; font-weight:700; }
+.cal-day.empty,.cal-day.other-month { cursor:default; pointer-events:none; color:#2a3045; }
+.cal-footer { display:flex; justify-content:space-between; margin-top:14px; padding-top:12px; border-top:1px solid #1a2438; }
+.cal-cancel { background:none; border:1px solid #2a3045; color:#6b7590; font-family:'Share Tech Mono',monospace; font-size:.63rem; letter-spacing:1.5px; padding:7px 12px; border-radius:5px; cursor:pointer; }
+.cal-cancel:hover { border-color:#f03e3e; color:#f87171; }
+.cal-today  { background:rgba(0,212,255,0.12); border:1px solid rgba(0,212,255,0.35); color:#00d4ff; font-family:'Share Tech Mono',monospace; font-size:.63rem; letter-spacing:1.5px; padding:7px 12px; border-radius:5px; cursor:pointer; }
+.cal-which-label { font-family:'Share Tech Mono',monospace; font-size:.58rem; letter-spacing:1.5px; color:#f5820a; text-align:center; margin-bottom:10px; text-transform:uppercase; }
+
+.target-date-live-wrap { display:flex; align-items:center; gap:6px; background:#0e1520; border:1px solid rgba(0,212,255,0.2); border-radius:5px; padding:5px 10px; }
+.tdate-label { font-size:.9rem; }
+.tdate-auto  { font-family:'Share Tech Mono',monospace; font-size:.72rem; color:#00d4ff; letter-spacing:1px; font-weight:700; }
+.tdate-edit-btn { background:none; border:1px solid rgba(0,212,255,0.2); color:#4a6280; font-size:.75rem; width:22px; height:22px; border-radius:3px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .2s; flex-shrink:0; }
+.tdate-edit-btn:hover { border-color:#ff6b9d; color:#ff6b9d; }
+
+.target-stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; }
+.tstat-card    { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:6px; border:1px solid #1a2e45; }
+.tstat-date    { background:rgba(0,212,255,0.05); border-color:rgba(0,212,255,0.2); }
+.tstat-reading { background:rgba(255,107,157,0.07); border-color:rgba(255,107,157,0.25); }
+.tstat-target  { background:rgba(255,184,77,0.06); border-color:rgba(255,184,77,0.2); }
+.tstat-pct     { background:rgba(34,216,122,0.06); border-color:rgba(34,216,122,0.2); }
+.tstat-icon { font-size:1.6rem; flex-shrink:0; }
+.tstat-body { display:flex; flex-direction:column; gap:1px; min-width:0; }
+.tstat-label { font-family:'Share Tech Mono',monospace; font-size:.5rem; letter-spacing:1.5px; color:#4a6280; text-transform:uppercase; }
+.tstat-val   { font-family:'Orbitron',monospace; font-size:1.15rem; font-weight:800; color:#e0eaf8; line-height:1.1; white-space:nowrap; }
+.tstat-sub   { font-family:'Share Tech Mono',monospace; font-size:.55rem; color:#4a6280; letter-spacing:.5px; }
+
+.date-edit-modal-overlay { display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.7); align-items:center; justify-content:center; backdrop-filter:blur(4px); }
+.date-edit-modal-overlay.open { display:flex; }
+.date-edit-modal { background:#0e1520; border:1px solid rgba(0,212,255,0.3); border-radius:10px; padding:24px 28px; width:320px; box-shadow:0 0 40px rgba(0,212,255,0.1),0 20px 60px rgba(0,0,0,0.7); }
+.date-edit-title { font-family:'Orbitron',monospace; font-size:.82rem; font-weight:700; letter-spacing:3px; color:#00d4ff; margin-bottom:4px; }
+.date-edit-sub   { font-family:'Share Tech Mono',monospace; font-size:.6rem; color:#4a6280; letter-spacing:1px; margin-bottom:16px; }
+.date-edit-label { font-family:'Share Tech Mono',monospace; font-size:.62rem; color:#6b7590; letter-spacing:1px; margin-bottom:6px; display:block; }
+.date-edit-input { width:100%; background:#060c14; border:1px solid rgba(0,212,255,0.2); color:#e0eaf8; font-family:'Share Tech Mono',monospace; font-size:.9rem; padding:11px 14px; border-radius:6px; outline:none; letter-spacing:1px; transition:border-color .2s; }
+.date-edit-input:focus { border-color:rgba(0,212,255,0.55); box-shadow:0 0 0 3px rgba(0,212,255,0.07); }
+.date-edit-quick { display:flex; gap:6px; margin:10px 0 4px; }
+.btn-date-quick  { background:rgba(0,212,255,0.08); border:1px solid rgba(0,212,255,0.2); color:#00d4ff; font-family:'Share Tech Mono',monospace; font-size:.58rem; letter-spacing:1px; padding:5px 10px; border-radius:3px; cursor:pointer; transition:background .2s; }
+.btn-date-quick:hover { background:rgba(0,212,255,0.2); }
+.date-edit-footer { display:flex; gap:10px; margin-top:16px; }
+.btn-date-cancel  { flex:1; background:none; border:1px solid #2a3045; color:#6b7590; font-family:'Share Tech Mono',monospace; font-size:.62rem; letter-spacing:1.5px; padding:10px; border-radius:5px; cursor:pointer; }
+.btn-date-cancel:hover { border-color:#f03e3e; color:#f87171; }
+.btn-date-save    { flex:2; background:linear-gradient(135deg,#0088aa,#00d4ff); border:none; color:#000; font-family:'Orbitron',monospace; font-size:.62rem; font-weight:800; letter-spacing:2px; padding:10px; border-radius:5px; cursor:pointer; transition:opacity .2s; }
+.btn-date-save:hover { opacity:.85; }
+
+.target-panel { background:#131720; border:1px solid #2a3045; border-top:3px solid #ff6b9d; border-radius:6px; padding:18px 20px; margin-bottom:14px; }
+.target-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+.target-title { font-family:'Orbitron',monospace; font-size:.72rem; letter-spacing:3px; color:#6b7590; text-transform:uppercase; }
+.target-title span { color:#ff6b9d; }
+.target-meta-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.btn-set-target    { background:rgba(255,107,157,0.15); border:1px solid rgba(255,107,157,0.4); color:#ff6b9d; font-family:'Share Tech Mono',monospace; font-size:.62rem; letter-spacing:1px; padding:7px 14px; border-radius:4px; cursor:pointer; transition:background .2s; }
+.btn-set-target:hover { background:rgba(255,107,157,0.28); }
+.btn-reset-target  { background:rgba(59,158,255,0.12); border:1px solid rgba(59,158,255,0.35); color:#3b9eff; font-family:'Share Tech Mono',monospace; font-size:.62rem; letter-spacing:1px; padding:7px 14px; border-radius:4px; cursor:pointer; transition:background .2s; }
+.btn-reset-target:hover { background:rgba(59,158,255,0.25); }
+.target-body { display:grid; grid-template-columns:260px 1fr auto; gap:18px; align-items:center; }
+.target-numbers { display:flex; flex-direction:column; gap:6px; }
+.target-count-row { display:flex; align-items:baseline; gap:8px; }
+.target-done  { font-family:'Orbitron',monospace; font-size:2.6rem; font-weight:800; color:#ff6b9d; line-height:1; }
+.target-sep   { font-family:'Share Tech Mono',monospace; font-size:1rem; color:#4a6280; }
+.target-total { font-family:'Orbitron',monospace; font-size:1.3rem; font-weight:800; color:#6b7590; line-height:1; }
+.target-pct-label    { font-family:'Share Tech Mono',monospace; font-size:.68rem; letter-spacing:1px; color:#ffb84d; }
+.target-remain-label { font-family:'Share Tech Mono',monospace; font-size:.6rem; color:#4a6280; letter-spacing:1px; }
+.target-progress-col { display:flex; flex-direction:column; gap:8px; }
+.target-bar-wrap { height:8px; background:#1a1f2e; border-radius:4px; overflow:hidden; position:relative; }
+.target-bar-fill { height:100%; background:linear-gradient(90deg,#cc3370,#ff6b9d); border-radius:4px; transition:width .8s cubic-bezier(.25,.8,.25,1); max-width:100%; }
+.target-bar-fill.complete { background:linear-gradient(90deg,#00aa55,#22d87a); }
+.target-pct-text { font-family:'Share Tech Mono',monospace; font-size:.6rem; color:#4a6280; letter-spacing:1px; }
+.punching-grid-col   { display:flex; flex-direction:column; gap:5px; max-width:100%; }
+.punching-grid-label { font-family:'Share Tech Mono',monospace; font-size:.58rem; color:#4a6280; letter-spacing:1px; text-transform:uppercase; margin-bottom:2px; }
+.punching-groups { display:flex; flex-wrap:wrap; gap:5px; align-items:flex-start; max-height:120px; overflow-y:auto; padding-right:4px; }
+.punch-group { display:flex; gap:2px; align-items:center; padding:3px 5px; background:#0e1520; border:1px solid #1a2e45; border-radius:3px; flex-shrink:0; }
+.punch-dot { width:9px; height:9px; border-radius:50%; background:#ff6b9d; box-shadow:0 0 4px rgba(255,107,157,0.5); }
+.punch-dot.empty { background:#1a2e45; box-shadow:none; }
+.punch-group-num { font-family:'Share Tech Mono',monospace; font-size:.5rem; color:#2a3045; margin-left:3px; }
+.target-complete-banner { display:none; align-items:center; justify-content:center; gap:10px; margin-top:12px; padding:12px 20px; background:rgba(34,216,122,0.1); border:1px solid rgba(34,216,122,0.4); border-radius:6px; font-family:'Orbitron',monospace; font-size:.78rem; letter-spacing:3px; color:#22d87a; animation:completePulse 2s ease-in-out infinite; }
+.target-complete-banner.show { display:flex; }
+@keyframes completePulse { 0%,100%{box-shadow:0 0 0 0 rgba(34,216,122,0.2)} 50%{box-shadow:0 0 0 10px rgba(34,216,122,0)} }
+.target-modal-overlay { display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.7); align-items:center; justify-content:center; backdrop-filter:blur(4px); }
+.target-modal-overlay.open { display:flex; }
+.target-modal { background:#0e1520; border:1px solid rgba(255,107,157,0.3); border-radius:10px; padding:24px 28px; width:320px; box-shadow:0 0 40px rgba(255,107,157,0.12),0 20px 60px rgba(0,0,0,0.7); }
+.target-modal-title { font-family:'Orbitron',monospace; font-size:.85rem; font-weight:700; letter-spacing:3px; color:#ff6b9d; margin-bottom:6px; }
+.target-modal-sub   { font-family:'Share Tech Mono',monospace; font-size:.62rem; color:#4a6280; letter-spacing:1px; margin-bottom:18px; }
+.target-modal-label { font-family:'Share Tech Mono',monospace; font-size:.65rem; color:#6b7590; letter-spacing:1px; margin-bottom:6px; display:block; }
+.target-modal-input { width:100%; background:#060c14; border:1px solid rgba(255,107,157,0.25); color:#e0eaf8; font-family:'Orbitron',monospace; font-size:1.5rem; font-weight:800; padding:12px 14px; border-radius:6px; outline:none; letter-spacing:2px; text-align:center; transition:border-color .2s; }
+.target-modal-input:focus { border-color:rgba(255,107,157,0.6); box-shadow:0 0 0 3px rgba(255,107,157,0.08); }
+.target-modal-footer { display:flex; gap:10px; margin-top:18px; }
+.btn-modal-cancel { flex:1; background:none; border:1px solid #2a3045; color:#6b7590; font-family:'Share Tech Mono',monospace; font-size:.65rem; letter-spacing:1.5px; padding:10px; border-radius:5px; cursor:pointer; }
+.btn-modal-cancel:hover { border-color:#f03e3e; color:#f87171; }
+.btn-modal-save   { flex:1; background:linear-gradient(135deg,#cc3370,#ff6b9d); border:none; color:#fff; font-family:'Orbitron',monospace; font-size:.65rem; font-weight:800; letter-spacing:2px; padding:10px; border-radius:5px; cursor:pointer; transition:opacity .2s; }
+.btn-modal-save:hover { opacity:.85; }
+
+.ai-panel { background:linear-gradient(135deg,#0a1020 0%,#0e1828 100%); border:1px solid rgba(155,109,255,0.25); border-top:3px solid #9b6dff; border-radius:6px; padding:18px 20px; margin-bottom:14px; position:relative; overflow:hidden; }
+.ai-panel::before { content:''; position:absolute; top:0; right:0; width:200px; height:200px; background:radial-gradient(ellipse,rgba(155,109,255,0.06),transparent 70%); pointer-events:none; }
+.ai-panel-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
+.ai-panel-title  { font-family:'Orbitron',monospace; font-size:.72rem; letter-spacing:3px; color:#9b6dff; text-transform:uppercase; display:flex; align-items:center; gap:10px; }
+.ai-blink { width:8px; height:8px; border-radius:50%; background:#9b6dff; animation:aiBlink 1.2s ease-in-out infinite; }
+@keyframes aiBlink { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(155,109,255,.7)} 50%{opacity:.4;box-shadow:0 0 0 6px rgba(155,109,255,0)} }
+.ai-thinking-badge { font-family:'Share Tech Mono',monospace; font-size:.58rem; letter-spacing:2px; color:#9b6dff; background:rgba(155,109,255,0.1); border:1px solid rgba(155,109,255,0.25); border-radius:20px; padding:3px 10px; }
+.btn-ai-analyze { background:linear-gradient(135deg,rgba(155,109,255,0.2),rgba(155,109,255,0.35)); border:1px solid rgba(155,109,255,0.5); color:#c8a8ff; font-family:'Share Tech Mono',monospace; font-size:.62rem; letter-spacing:1.5px; padding:7px 14px; border-radius:4px; cursor:pointer; transition:all .25s; display:flex; align-items:center; gap:7px; }
+.btn-ai-analyze:hover { background:linear-gradient(135deg,rgba(155,109,255,0.35),rgba(155,109,255,0.55)); box-shadow:0 0 16px rgba(155,109,255,0.3); }
+.btn-ai-analyze:disabled { opacity:.5; cursor:not-allowed; }
+.ai-grid { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:12px; margin-bottom:14px; }
+.ai-metric-card  { background:rgba(0,0,0,0.3); border:1px solid rgba(155,109,255,0.15); border-radius:6px; padding:12px 14px; position:relative; }
+.ai-metric-label { font-family:'Share Tech Mono',monospace; font-size:.55rem; letter-spacing:1.5px; color:#6b5590; text-transform:uppercase; margin-bottom:6px; }
+.ai-metric-val   { font-family:'Orbitron',monospace; font-size:1.3rem; font-weight:800; line-height:1; }
+.ai-metric-sub   { font-family:'Share Tech Mono',monospace; font-size:.58rem; color:#4a3870; margin-top:4px; letter-spacing:.5px; }
+.ai-metric-bar   { height:3px; background:rgba(155,109,255,0.15); border-radius:2px; margin-top:8px; overflow:hidden; }
+.ai-metric-bar-fill { height:100%; border-radius:2px; transition:width 1.2s ease; }
+.ai-status-normal{color:#22d87a} .ai-status-warning{color:#ffb84d} .ai-status-critical{color:#f03e3e}
+.ai-bar-normal{background:linear-gradient(90deg,#00aa55,#22d87a)} .ai-bar-warning{background:linear-gradient(90deg,#cc7700,#ffb84d)} .ai-bar-critical{background:linear-gradient(90deg,#aa1111,#f03e3e)} .ai-bar-purple{background:linear-gradient(90deg,#6633cc,#9b6dff)}
+.ai-insight-box    { background:rgba(155,109,255,0.06); border:1px solid rgba(155,109,255,0.2); border-left:3px solid #9b6dff; border-radius:4px; padding:14px 16px; position:relative; min-height:90px; }
+.ai-insight-header { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.ai-insight-icon   { font-size:1rem; }
+.ai-insight-title  { font-family:'Orbitron',monospace; font-size:.65rem; letter-spacing:2px; color:#9b6dff; text-transform:uppercase; }
+.ai-insight-text   { font-family:'Share Tech Mono',monospace; font-size:.68rem; color:#b0a0d0; line-height:1.6; letter-spacing:.3px; }
+.ai-insight-loading { display:flex; align-items:center; gap:8px; font-family:'Share Tech Mono',monospace; font-size:.65rem; color:#6b5590; letter-spacing:1px; }
+.ai-dots { display:flex; gap:4px; }
+.ai-dots span { width:5px; height:5px; border-radius:50%; background:#9b6dff; animation:dotPop .8s ease-in-out infinite; }
+.ai-dots span:nth-child(2){animation-delay:.2s} .ai-dots span:nth-child(3){animation-delay:.4s}
+@keyframes dotPop { 0%,100%{transform:scale(.6);opacity:.4} 50%{transform:scale(1);opacity:1} }
+.ai-anomaly-list { display:flex; flex-direction:column; gap:6px; margin-top:10px; }
+.ai-anomaly-item { display:flex; align-items:center; gap:10px; padding:7px 12px; border-radius:4px; font-family:'Share Tech Mono',monospace; font-size:.63rem; letter-spacing:.5px; }
+.ai-anomaly-item.ok{background:rgba(34,216,122,0.07);border:1px solid rgba(34,216,122,0.2);color:#22d87a}
+.ai-anomaly-item.warn{background:rgba(255,184,77,0.08);border:1px solid rgba(255,184,77,0.2);color:#ffb84d}
+.ai-anomaly-item.crit{background:rgba(240,62,62,0.08);border:1px solid rgba(240,62,62,0.2);color:#f03e3e}
+.ai-anomaly-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.ai-predict-strip { display:flex; align-items:center; gap:14px; padding:11px 16px; background:rgba(155,109,255,0.08); border:1px solid rgba(155,109,255,0.2); border-radius:4px; margin-top:12px; flex-wrap:wrap; }
+.ai-predict-label { font-family:'Share Tech Mono',monospace; font-size:.58rem; color:#6b5590; letter-spacing:1.5px; text-transform:uppercase; white-space:nowrap; }
+.ai-predict-val   { font-family:'Orbitron',monospace; font-size:.88rem; font-weight:700; color:#c8a8ff; letter-spacing:1px; }
+.ai-predict-sep   { color:#2a1e45; font-size:.7rem; }
+.ai-rec-list { display:flex; flex-direction:column; gap:5px; margin-top:8px; }
+.ai-rec-item { display:flex; align-items:flex-start; gap:9px; padding:7px 10px; background:rgba(0,0,0,0.2); border:1px solid rgba(155,109,255,0.1); border-radius:4px; font-family:'Share Tech Mono',monospace; font-size:.62rem; color:#8880a0; letter-spacing:.3px; line-height:1.5; }
+.ai-rec-icon { font-size:.85rem; flex-shrink:0; margin-top:1px; }
+.ai-hackathon-strip { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:14px; padding:12px 16px; background:linear-gradient(90deg,rgba(245,130,10,0.06),rgba(155,109,255,0.06)); border:1px solid rgba(245,130,10,0.2); border-radius:4px; }
+.ai-hackathon-title { font-family:'Orbitron',monospace; font-size:.65rem; letter-spacing:2px; color:#f5820a; text-transform:uppercase; }
+.ai-hackathon-desc  { font-family:'Share Tech Mono',monospace; font-size:.6rem; color:#6b5030; letter-spacing:.5px; margin-top:2px; }
+/* ══════════════════════════════════════════
+   REPORT CENTER + PUNCHING HISTORY
+══════════════════════════════════════════ */
+.report-panel, .punch-hist-panel {
+  background: linear-gradient(135deg, rgba(8,15,28,0.85), rgba(12,20,35,0.7));
+  border: 1px solid rgba(0,212,255,0.18);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin: 14px 18px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4), inset 0 1px 0 rgba(0,212,255,0.08);
+  position: relative; overflow: hidden;
+}
+.report-panel::before, .punch-hist-panel::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, transparent, #00d4ff, #f5820a, transparent);
+  opacity:.6;
+}
+.rp-header, .ph-header {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  padding-bottom:12px; margin-bottom:14px; border-bottom:1px solid rgba(0,212,255,0.1);
+}
+.rp-title, .ph-title {
+  font-family:'Orbitron',monospace; font-size:.95rem; font-weight:800; letter-spacing:3px;
+  background:linear-gradient(90deg,#00d4ff,#f5820a); -webkit-background-clip:text; background-clip:text; color:transparent;
+  display:flex; align-items:center; gap:10px;
+}
+.rp-title::before, .ph-title::before { content:'◈'; color:#00d4ff; -webkit-text-fill-color:#00d4ff; }
+.rp-status {
+  display:flex; align-items:center; gap:8px; padding:5px 12px; border-radius:20px;
+  background:rgba(34,216,122,0.1); border:1px solid rgba(34,216,122,0.3);
+  font-family:'Share Tech Mono',monospace; font-size:.65rem; letter-spacing:1.5px; color:#22d87a;
+}
+.rp-status .rp-dot { width:7px; height:7px; border-radius:50%; background:#22d87a; box-shadow:0 0 8px #22d87a; animation:rpDot 1.6s infinite; }
+@keyframes rpDot { 50% { opacity:.3 } }
+
+.rp-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
+.rp-card {
+  background:rgba(0,212,255,0.04); border:1px solid rgba(0,212,255,0.15);
+  border-left:3px solid #00d4ff; border-radius:8px; padding:14px 16px;
+  transition:all .25s ease; cursor:default;
+}
+.rp-card:hover { transform:translateY(-3px); border-color:#00d4ff; box-shadow:0 10px 30px rgba(0,212,255,0.15); }
+.rp-card.orange { border-left-color:#f5820a; background:rgba(245,130,10,0.04); }
+.rp-card.orange:hover { border-color:#f5820a; box-shadow:0 10px 30px rgba(245,130,10,0.15); }
+.rp-card-lbl { font-family:'Share Tech Mono',monospace; font-size:.6rem; color:#5a8a92; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:6px; }
+.rp-card-val { font-family:'Orbitron',monospace; font-size:1.5rem; font-weight:800; color:#00d4ff; }
+.rp-card.orange .rp-card-val { color:#f5820a; }
+.rp-card-sub { font-family:'Share Tech Mono',monospace; font-size:.6rem; color:#5a8a92; margin-top:4px; }
+
+.rp-btn-row { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+.rp-btn {
+  position:relative; overflow:hidden;
+  display:inline-flex; align-items:center; gap:8px;
+  padding:11px 18px; border:none; border-radius:6px;
+  font-family:'Orbitron',monospace; font-size:.7rem; font-weight:700; letter-spacing:2px;
+  color:#fff; cursor:pointer; transition:all .2s ease;
+  box-shadow:0 4px 16px rgba(0,0,0,0.3);
+}
+.rp-btn.pdf  { background:linear-gradient(135deg,#dc2626,#f97316); }
+.rp-btn.xlsx { background:linear-gradient(135deg,#059669,#22d87a); }
+.rp-btn.gen  { background:linear-gradient(135deg,#0284c7,#00d4ff); }
+.rp-btn.exp  { background:linear-gradient(135deg,#7c3aed,#9b6dff); }
+.rp-btn.clr  { background:linear-gradient(135deg,#475569,#64748b); }
+.rp-btn:hover { transform:translateY(-2px); filter:brightness(1.15); box-shadow:0 8px 24px rgba(0,212,255,0.3); }
+.rp-btn:active { transform:translateY(0); }
+.rp-btn:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+
+.rp-progress-wrap { display:none; margin:8px 0 14px; }
+.rp-progress-wrap.active { display:block; }
+.rp-progress-lbl { font-family:'Share Tech Mono',monospace; font-size:.65rem; color:#00d4ff; letter-spacing:1px; margin-bottom:5px; }
+.rp-progress-bar { height:6px; background:rgba(0,212,255,0.08); border-radius:3px; overflow:hidden; position:relative; }
+.rp-progress-fill { height:100%; width:0%; background:linear-gradient(90deg,#00d4ff,#f5820a); border-radius:3px; transition:width .3s ease; box-shadow:0 0 10px rgba(0,212,255,0.5); }
+
+.rp-history { max-height:220px; overflow-y:auto; border-top:1px solid rgba(0,212,255,0.1); padding-top:12px; }
+.rp-history-title { font-family:'Orbitron',monospace; font-size:.7rem; letter-spacing:2px; color:#00d4ff; margin-bottom:10px; }
+.rp-hist-item {
+  display:grid; grid-template-columns:auto 1fr auto auto; gap:12px; align-items:center;
+  padding:9px 12px; margin-bottom:6px; background:rgba(0,212,255,0.03);
+  border:1px solid rgba(0,212,255,0.08); border-radius:5px;
+  font-family:'Share Tech Mono',monospace; font-size:.7rem; color:#b0bcd4;
+}
+.rp-hist-icon { font-size:.95rem; }
+.rp-hist-meta { color:#5a8a92; font-size:.6rem; }
+.rp-hist-tag { padding:2px 8px; border-radius:3px; font-size:.55rem; letter-spacing:1px; }
+.rp-hist-tag.pdf { background:rgba(220,38,38,0.15); color:#f87171; border:1px solid rgba(220,38,38,0.3); }
+.rp-hist-tag.xlsx { background:rgba(34,216,122,0.15); color:#22d87a; border:1px solid rgba(34,216,122,0.3); }
+.rp-hist-tag.csv { background:rgba(155,109,255,0.15); color:#9b6dff; border:1px solid rgba(155,109,255,0.3); }
+
+/* PUNCH HISTORY */
+.ph-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:16px; }
+.ph-stat {
+  background:linear-gradient(135deg,rgba(255,107,157,0.06),rgba(245,130,10,0.04));
+  border:1px solid rgba(255,107,157,0.2); border-radius:8px; padding:14px 16px;
+  position:relative; overflow:hidden;
+}
+.ph-stat::after { content:''; position:absolute; top:-30%; right:-20%; width:80px; height:80px; border-radius:50%; background:radial-gradient(circle, rgba(255,107,157,0.15), transparent 70%); }
+.ph-stat-lbl { font-family:'Share Tech Mono',monospace; font-size:.6rem; color:#5a8a92; letter-spacing:1.5px; text-transform:uppercase; }
+.ph-stat-val { font-family:'Orbitron',monospace; font-size:1.6rem; font-weight:800; color:#ff6b9d; margin-top:4px; }
+.ph-stat-sub { font-family:'Share Tech Mono',monospace; font-size:.6rem; color:#5a8a92; margin-top:3px; }
+
+.ph-controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+.ph-search, .ph-filter {
+  padding:8px 12px; border-radius:5px; background:rgba(0,212,255,0.05);
+  border:1px solid rgba(0,212,255,0.2); color:#c8eef2;
+  font-family:'Share Tech Mono',monospace; font-size:.7rem; outline:none;
+  transition:border-color .2s;
+}
+.ph-search:focus, .ph-filter:focus { border-color:#00d4ff; }
+.ph-search { flex:1; min-width:180px; }
+
+.ph-table-wrap { max-height:240px; overflow-y:auto; border:1px solid rgba(0,212,255,0.1); border-radius:6px; margin-bottom:14px; }
+.ph-table { width:100%; border-collapse:collapse; font-family:'Share Tech Mono',monospace; font-size:.7rem; }
+.ph-table th { position:sticky; top:0; background:#0a1220; color:#00d4ff; padding:10px 12px; text-align:left; letter-spacing:1.5px; font-weight:600; border-bottom:1px solid rgba(0,212,255,0.2); }
+.ph-table td { padding:9px 12px; border-bottom:1px solid rgba(255,255,255,0.04); color:#b0bcd4; }
+.ph-table tr:hover td { background:rgba(0,212,255,0.04); }
+.ph-table .ph-empty { text-align:center; color:#4a6280; padding:24px; font-style:italic; }
+.ph-tag-ok   { color:#22d87a; }
+.ph-tag-warn { color:#ffb84d; }
+.ph-tag-low  { color:#ff6b9d; }
+
+.ph-heatmap-wrap { margin-bottom:14px; }
+.ph-heatmap-lbl { font-family:'Share Tech Mono',monospace; font-size:.65rem; color:#5a8a92; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; }
+.ph-heatmap { display:grid; grid-template-columns:repeat(24,1fr); gap:3px; }
+.ph-heatmap-cell { aspect-ratio:1; border-radius:2px; background:rgba(0,212,255,0.05); border:1px solid rgba(0,212,255,0.08); transition:all .2s; }
+.ph-heatmap-cell.l1 { background:rgba(255,107,157,0.2); }
+.ph-heatmap-cell.l2 { background:rgba(255,107,157,0.45); }
+.ph-heatmap-cell.l3 { background:rgba(255,107,157,0.7); box-shadow:0 0 4px rgba(255,107,157,0.4); }
+.ph-heatmap-cell.l4 { background:#ff6b9d; box-shadow:0 0 6px rgba(255,107,157,0.7); }
+.ph-heatmap-cell:hover { transform:scale(1.4); border-color:#00d4ff; }
+
+.ph-graph-wrap { background:rgba(0,0,0,0.2); border:1px solid rgba(0,212,255,0.1); border-radius:6px; padding:10px; height:140px; }
+
+::-webkit-scrollbar{width:5px} ::-webkit-scrollbar-track{background:#0d0f12} ::-webkit-scrollbar-thumb{background:#2a3045;border-radius:3px}
+
+@media(max-width:1300px){ .kpi-row{grid-template-columns:repeat(4,1fr)} .main-grid{grid-template-columns:1fr 1fr} .sidebar{grid-column:1/-1;flex-direction:row} }
+@media(max-width:800px){ .kpi-row{grid-template-columns:1fr 1fr 1fr} .main-grid{grid-template-columns:1fr} .sidebar{flex-direction:column} .bottom-row{grid-template-columns:1fr} .login-card{margin:20px;padding:30px 22px} .target-body{grid-template-columns:1fr} .target-stats-row{grid-template-columns:repeat(2,1fr)} }
+
+/* ══════════ THEME TOGGLE — DARK / LIGHT MODE ══════════ */
+html, body, #landingPage, #appPage,
+nav, .card, .panel, section, header, footer, aside, main, article,
+button, input, textarea, select,
+[class*="card"], [class*="panel"], [class*="login"], [class*="dash"],
+[class*="stat"], [class*="metric"], [class*="tile"], [class*="box"] {
+  transition: background-color .45s ease, background .45s ease, color .35s ease,
+              border-color .35s ease, box-shadow .45s ease, fill .35s ease, stroke .35s ease;
+}
+
+/* Floating toggle button */
+#themeToggle {
+  position: fixed; top: 18px; right: 18px; z-index: 99999;
+  width: 46px; height: 46px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,212,255,0.08);
+  border: 1px solid rgba(0,212,255,0.35);
+  color: #00d4ff;
+  font-size: 20px; cursor: pointer;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 20px rgba(0,212,255,0.25), inset 0 0 12px rgba(0,212,255,0.08);
+  transition: transform .35s ease, background .35s ease, color .35s ease,
+              box-shadow .35s ease, border-color .35s ease;
+  font-family: 'Rajdhani', sans-serif;
+  user-select: none;
+}
+#themeToggle:hover { transform: rotate(20deg) scale(1.08); box-shadow: 0 0 28px rgba(0,212,255,0.45); }
+#themeToggle:active { transform: scale(0.94); }
+
+/* ── LIGHT MODE OVERRIDES ── */
+html.light-mode #landingPage {
+  --cyan: #0277b6;
+  --cyan-dim: #015d8f;
+  --cyan-glow: rgba(2,119,182,0.18);
+  --cyan-faint: rgba(2,119,182,0.06);
+  --bg: #f4f7fb;
+  --card-bg: #ffffff;
+  --border: #dbe4f0;
+  --text: #111827;
+  --muted: #4b5b71;
+  background: #f4f7fb !important;
+  color: #111827 !important;
+}
+html.light-mode #landingPage .grid-bg {
+  background-image: linear-gradient(rgba(2,119,182,0.08) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(2,119,182,0.08) 1px, transparent 1px);
+}
+html.light-mode #landingPage .grid-bg::after {
+  background: radial-gradient(ellipse 80% 60% at 50% 20%, rgba(2,119,182,0.10) 0%, transparent 70%);
+}
+
+html.light-mode #appPage {
+  --app-bg:     #f4f7fb;
+  --app-panel:  #ffffff;
+  --app-panel2: #f9fbfe;
+  --app-border: #dbe4f0;
+  --app-cyan:   #0277b6;
+  --app-cyan2:  #015d8f;
+  --app-text:   #111827;
+  --app-muted:  #4b5b71;
+  background: #f4f7fb !important;
+  color: #111827 !important;
+}
+
+/* Generic card / panel surfaces in light mode */
+html.light-mode #appPage [class*="card"],
+html.light-mode #appPage [class*="panel"],
+html.light-mode #appPage [class*="tile"],
+html.light-mode #appPage [class*="box"],
+html.light-mode #appPage .login-card,
+html.light-mode #landingPage [class*="card"],
+html.light-mode #landingPage [class*="panel"] {
+  background: #ffffff !important;
+  border-color: #dbe4f0 !important;
+  color: #111827 !important;
+  box-shadow: 0 4px 14px rgba(17,24,39,0.06), 0 1px 3px rgba(17,24,39,0.04) !important;
+}
+
+html.light-mode input,
+html.light-mode textarea,
+html.light-mode select,
+html.light-mode .lf-input {
+  background: #ffffff !important;
+  border-color: #dbe4f0 !important;
+  color: #111827 !important;
+}
+html.light-mode .lf-label { color: #4b5b71 !important; }
+html.light-mode .lf-icon  { color: #6b7c93 !important; }
+
+html.light-mode .login-bg,
+html.light-mode .login-bg::before,
+html.light-mode .glow-left,
+html.light-mode .glow-right,
+html.light-mode .scanlines,
+html.light-mode .scanline { display: none !important; }
+
+html.light-mode #themeToggle {
+  background: #ffffff;
+  border-color: #dbe4f0;
+  color: #f5b400;
+  box-shadow: 0 4px 14px rgba(17,24,39,0.10);
+}
+html.light-mode #themeToggle:hover { box-shadow: 0 6px 22px rgba(245,180,0,0.35); }
+
+@media (max-width: 600px) {
+  #themeToggle { width: 42px; height: 42px; font-size: 18px; top: 12px; right: 12px; }
+}
+
+</style>
+</head>
+<body style="margin:0;padding:0;">
+<script>
+(function(){
+  var KEY = 'mechguard-theme';
+  var btn = document.createElement('button');
+  btn.id = 'themeToggle';
+  btn.type = 'button';
+  btn.setAttribute('aria-label','Toggle dark and light mode');
+  btn.title = 'Toggle theme';
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e){}
+  function apply(theme){
+    if (theme === 'light') {
+      document.documentElement.classList.add('light-mode');
+      btn.textContent = '☀️';
+    } else {
+      document.documentElement.classList.remove('light-mode');
+      btn.textContent = '🌙';
+    }
+  }
+  apply(saved === 'light' ? 'light' : 'dark');
+  btn.addEventListener('click', function(){
+    var next = document.documentElement.classList.contains('light-mode') ? 'dark' : 'light';
+    apply(next);
+    try { localStorage.setItem(KEY, next); } catch(e){}
+  });
+  function mount(){ if (!document.getElementById('themeToggle')) document.body.appendChild(btn); }
+  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+})();
+</script>
+
+
+<!-- ════════════════════════════════════════
+     LANDING PAGE
+════════════════════════════════════════ -->
+<div id="landingPage">
+  <div class="grid-bg"></div>
+  <div class="scanline"></div>
+
+  <nav>
+    <a class="nav-logo" onclick="showLanding()">MECHGUARD<span style="color:#fff;opacity:0.4"> /</span> AI</a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#">Pricing</a></li>
+      <li><a href="#">Docs</a></li>
+    </ul>
+    <button onclick="showApp()" class="nav-cta">Login</button>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-badge">System Online — v2.4.1 Active</div>
+    <h1 class="hero-title">MECH<span>GUARD</span> AI</h1>
+    <p class="hero-subtitle">Smart Machine Health Monitoring</p>
+    <button onclick="showApp()" class="hero-cta">Get Started</button>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">99.8%</span><span class="stat-label">Uptime</span></div>
+      <div class="stat" style="border-left:1px solid rgba(0,245,255,0.12);border-right:1px solid rgba(0,245,255,0.12);padding:0 60px">
+        <span class="stat-num">&lt;12ms</span><span class="stat-label">Alert Latency</span>
+      </div>
+      <div class="stat"><span class="stat-num">10K+</span><span class="stat-label">Machines Monitored</span></div>
+    </div>
+  </section>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-icon">◆ CORE CAPABILITIES ◆</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <section class="features" id="features">
+    <p class="section-label">What We Do</p>
+    <h2 class="section-title">Engineered for the Machine Age</h2>
+    <div class="features-grid">
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="20" stroke="#00f5ff" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <circle cx="32" cy="32" r="11" stroke="#00f5ff" stroke-width="1.5"/>
+            <circle cx="32" cy="32" r="4" fill="#00f5ff"/>
+            <line x1="32" y1="4" x2="32" y2="14" stroke="#00f5ff" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="32" y1="50" x2="32" y2="60" stroke="#00f5ff" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="4" y1="32" x2="14" y2="32" stroke="#00f5ff" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="50" y1="32" x2="60" y2="32" stroke="#00f5ff" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="feat-title">AI Monitoring</div>
+        <p class="feat-desc">Neural pattern recognition continuously analyzes vibration, thermal, and acoustic signatures to detect anomalies milliseconds before they escalate into failures.</p>
+        <span class="feat-tag">Neural Engine</span>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="22" y="22" width="20" height="20" rx="3" stroke="#00f5ff" stroke-width="1.5"/>
+            <circle cx="32" cy="32" r="4" fill="#00f5ff"/>
+            <path d="M14 20 Q12 32 14 44" stroke="#00f5ff" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+            <path d="M50 20 Q52 32 50 44" stroke="#00f5ff" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+            <line x1="32" y1="8" x2="32" y2="22" stroke="#00f5ff" stroke-width="1.2" stroke-dasharray="2 3" opacity="0.6"/>
+            <line x1="32" y1="42" x2="32" y2="56" stroke="#00f5ff" stroke-width="1.2" stroke-dasharray="2 3" opacity="0.6"/>
+          </svg>
+        </div>
+        <div class="feat-title">IoT Sensors</div>
+        <p class="feat-desc">Deploy our industrial-grade edge nodes across your factory floor. Wireless mesh topology ensures zero blind spots with 256-bit encrypted data streams.</p>
+        <span class="feat-tag">Edge Mesh</span>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 8 L32 38" stroke="#00f5ff" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="32" cy="46" r="4" fill="#00f5ff"/>
+            <circle cx="32" cy="8" r="3" fill="#00f5ff" opacity="0.7"/>
+            <line x1="48" y1="12" x2="54" y2="8" stroke="#00f5ff" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+            <line x1="16" y1="12" x2="10" y2="8" stroke="#00f5ff" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+          </svg>
+        </div>
+        <div class="feat-title">Real-time Alerts</div>
+        <p class="feat-desc">Multi-channel notification cascade — SMS, Slack, PagerDuty, and email — with adaptive thresholds that learn your machinery's unique behavior over time.</p>
+        <span class="feat-tag">Sub-12ms Latency</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <div class="divider" style="padding:0;margin-bottom:70px">
+      <div class="divider-line"></div>
+      <div class="divider-icon">◆ HOW IT WORKS ◆</div>
+      <div class="divider-line"></div>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><div class="step-num">01</div><div class="step-content"><h3>Deploy Sensor Nodes</h3><p>Attach IoT sensors to critical machines in minutes. Our plug-and-play hardware requires no wiring expertise — magnetic mounts and self-configuring mesh networking handle the rest.</p></div></div>
+      <div class="step reveal"><div class="step-num">02</div><div class="step-content"><h3>AI Baseline Training</h3><p>MechGuard AI observes normal operating patterns for 48–72 hours. The neural engine builds a dynamic health fingerprint for each individual machine on your floor.</p></div></div>
+      <div class="step reveal"><div class="step-num">03</div><div class="step-content"><h3>Continuous Anomaly Detection</h3><p>Live telemetry streams are evaluated against the learned baseline every 50ms. Deviations trigger confidence-scored alerts before failure probability exceeds 5%.</p></div></div>
+      <div class="step reveal"><div class="step-num">04</div><div class="step-content"><h3>Actionable Diagnostics</h3><p>Each alert includes root-cause analysis, predicted time-to-failure, recommended maintenance action, and a direct link to spare parts inventory.</p></div></div>
+    </div>
+  </section>
+
+  <div class="cta-banner reveal">
+    <h2>Ready to Protect Your Machines?</h2>
+    <p>Join 400+ industrial teams reducing unplanned downtime by up to 73%.</p>
+    <button onclick="showApp()" class="hero-cta">Get Started — It's Free</button>
+  </div>
+
+  <footer>
+    <div class="footer-logo">MECHGUARD AI</div>
+    <div class="footer-copy">© 2026 MechGuard Technologies. All rights reserved.</div>
+  </footer>
+</div>
+
+<!-- ════════════════════════════════════════
+     APP PAGE (Login + Dashboard)
+════════════════════════════════════════ -->
+<div id="appPage">
+
+<!-- ════ LOGIN ════ -->
+<div id="loginPage">
+  <div class="login-bg"><div class="grid-persp"></div><div class="glow-left"></div><div class="glow-right"></div></div>
+  <div class="scanlines"></div>
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="login-logo">⚙️</div>
+      <div class="login-brand-name">MECHGUARD</div>
+      <div class="login-brand-sub">Machine Health Monitoring AI v6</div>
+    </div>
+    <div class="lf-error" id="loginError">⚠️ &nbsp;Invalid credentials. Please try again.</div>
+    <div class="lf-group">
+      <label class="lf-label">Username</label>
+      <div class="lf-wrap"><i class="lf-icon">👤</i><input class="lf-input" id="username" type="text" placeholder="Enter username..."/></div>
+    </div>
+    <div class="lf-group">
+      <label class="lf-label">Password</label>
+      <div class="lf-wrap"><i class="lf-icon">🔒</i><input class="lf-input" id="password" type="password" placeholder="••••••••"/><button class="lf-eye" onclick="togglePwd()" tabindex="-1">👁</button></div>
+    </div>
+    <button class="lf-btn" onclick="doLogin()"><div class="shimmer"></div>INITIALIZE LINK</button>
+    <div class="demo-box">
+      <div class="demo-box-title">Demo Credentials</div>
+      <div class="demo-row"><span class="demo-role">Admin:</span><span class="demo-cred" onclick="fillCred('admin','admin123')">admin / admin123</span></div>
+      <div class="demo-row"><span class="demo-role">Engineer:</span><span class="demo-cred" onclick="fillCred('engineer','eng123')">engineer / eng123</span></div>
+      <div class="demo-row"><span class="demo-role">Operator:</span><span class="demo-cred" onclick="fillCred('operator','op123')">operator / op123</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-logo">⚙️</div>
+  <div class="loading-brand">MECHGUARD</div>
+  <div class="loading-msg">Establishing secure link...</div>
+  <div class="loading-bar-wrap"><div class="loading-bar" id="loadBar"></div></div>
+</div>
+
+<!-- ════ DASHBOARD ════ -->
+<div id="dashPage">
+  <div class="header">
+    <div class="header-left">
+      <div class="machine-icon">⚙️</div>
+      <div>
+        <div class="header-title">MECHGUARD — MACHINE MONITOR</div>
+        <div class="header-subtitle">PUNCHING MACHINE — UNIT A &nbsp;|&nbsp; LINE 3 &nbsp;|&nbsp; ESP8266 NodeMCU · AI v6</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="user-chip"><div class="user-avatar" id="userAvatar">AD</div><span id="userLabel">ADMIN</span></div>
+      <div class="status-pill" id="mainStatusPill"><div class="status-dot"></div>OPERATIONAL</div>
+      <div class="live-clock" id="clock">--:--:--</div>
+      <button class="logout-btn" onclick="doLogout()">⏻ LOGOUT</button>
+    </div>
+  </div>
+
+  <div class="esp-banner">
+    <span class="esp-banner-label">⚡ ESP8266 NODE</span>
+    <div class="esp-ip-row">
+      <span class="esp-ip-lbl">IP:</span>
+      <input id="espIpInput" class="esp-ip-input" type="text" placeholder="192.168.1.100" onkeydown="if(event.key==='Enter') saveESPIP()"/>
+      <button class="btn-connect" onclick="saveESPIP()">CONNECT</button>
+      <button class="btn-reset-ir" onclick="resetIR()">↺ IR RESET</button>
+      <button class="btn-reset-vib" onclick="resetVib()">↺ VIB RESET</button>
+    </div>
+    <div class="conn-pill" id="connPill"><div class="conn-dot" id="connDot"></div><span class="conn-text" id="connText">OFFLINE</span></div>
+    <span class="ip-status" id="ipStatus">IP daalo aur CONNECT dabao</span>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-card c-orange"><div class="kpi-label">Temperature</div><div class="kpi-value" id="kpiTemp">--</div><div class="kpi-unit">°C · DHT22</div><div class="kpi-badge ok" id="kpiTempBadge">NORMAL</div><div class="kpi-bg-icon">🌡️</div></div>
+    <div class="kpi-card c-cyan"><div class="kpi-label">Humidity</div><div class="kpi-value" id="kpiHum">--</div><div class="kpi-unit">% · DHT22</div><div class="kpi-badge ok" id="kpiHumBadge">NORMAL</div><div class="kpi-bg-icon">💧</div></div>
+    <div class="kpi-card c-blue"><div class="kpi-label">Vib Count</div><div class="kpi-value" id="kpiVibCount">--</div><div class="kpi-unit">SW-420 Total</div><div class="kpi-badge ok" id="kpiVibBadge">NORMAL</div><div class="kpi-bg-icon">📳</div></div>
+    <div class="kpi-card c-blue" style="border-left-color:transparent;"><div class="kpi-label" style="color:#3b9eff;">Vib Rate</div><div class="kpi-value" style="font-size:1.5rem;color:#3b9eff;" id="kpiVibRate">--</div><div class="kpi-unit">triggers/sec</div><div class="kpi-badge ok" id="kpiVibRateBadge">LOW</div><div class="kpi-bg-icon">〰️</div></div>
+    <div class="kpi-card c-ir"><div class="kpi-label">IR Count</div><div class="kpi-value" id="kpiIRCount">--</div><div class="kpi-unit">IR Sensor</div><div class="kpi-badge ir-off" id="kpiIRBadge">NORMAL</div><div class="kpi-bg-icon">👁</div></div>
+    <div class="kpi-card c-ir" style="border-left-color:transparent;"><div class="kpi-label" style="color:#ff6b9d;">IR Rate</div><div class="kpi-value" style="font-size:1.5rem;color:#ff6b9d;" id="kpiIRRate">--</div><div class="kpi-unit">objects/sec</div><div class="kpi-badge ir-off" id="kpiIRRateBadge">LOW</div><div class="kpi-bg-icon">⚡</div></div>
+    <div class="kpi-card c-green"><div class="kpi-label">IR Beam</div><div class="kpi-value" id="kpiIRBeam" style="font-size:1.1rem;">CLEAR</div><div class="kpi-unit">Object in beam?</div><div class="kpi-badge ir-off" id="kpiIRBeamBadge">NO OBJECT</div><div class="kpi-bg-icon">🔦</div></div>
+  </div>
+
+  <div class="ai-panel">
+    <div class="ai-panel-header">
+      <div class="ai-panel-title"><div class="ai-blink"></div>🤖 AI INTELLIGENCE ENGINE<span class="ai-thinking-badge" id="aiThinkingBadge">STANDBY</span></div>
+      <button class="btn-ai-analyze" id="btnAIAnalyze" onclick="runAIAnalysis()">⚡ RUN AI ANALYSIS</button>
+    </div>
+    <div class="ai-grid">
+      <div class="ai-metric-card"><div class="ai-metric-label">AI Status</div><div class="ai-metric-val ai-status-normal" id="aiStatusVal">NORMAL</div><div class="ai-metric-sub" id="aiConfidence">Confidence: --</div><div class="ai-metric-bar"><div class="ai-metric-bar-fill ai-bar-normal" id="aiConfBar" style="width:0%"></div></div></div>
+      <div class="ai-metric-card"><div class="ai-metric-label">Anomaly Score</div><div class="ai-metric-val ai-status-normal" id="aiAnomalyScore">0.0</div><div class="ai-metric-sub" id="aiAnomalyLabel">No anomalies</div><div class="ai-metric-bar"><div class="ai-metric-bar-fill ai-bar-normal" id="aiAnomalyBar" style="width:0%"></div></div></div>
+      <div class="ai-metric-card"><div class="ai-metric-label">Predicted Risk</div><div class="ai-metric-val" id="aiRiskVal" style="color:#9b6dff;">LOW</div><div class="ai-metric-sub" id="aiRiskSub">Next 24hrs</div><div class="ai-metric-bar"><div class="ai-metric-bar-fill ai-bar-purple" id="aiRiskBar" style="width:15%"></div></div></div>
+      <div class="ai-metric-card"><div class="ai-metric-label">Est. Time to Failure</div><div class="ai-metric-val" id="aiTTFVal" style="color:#22d87a;">—</div><div class="ai-metric-sub" id="aiTTFSub">Based on trends</div><div class="ai-metric-bar"><div class="ai-metric-bar-fill ai-bar-normal" id="aiTTFBar" style="width:90%"></div></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+      <div class="ai-insight-box"><div class="ai-insight-header"><span class="ai-insight-icon">🧠</span><span class="ai-insight-title">AI Root Cause Analysis</span></div><div id="aiInsightContent"><div class="ai-insight-loading"><div class="ai-dots"><span></span><span></span><span></span></div>Awaiting sensor data...</div></div></div>
+      <div class="ai-insight-box" style="border-left-color:#ffb84d;"><div class="ai-insight-header"><span class="ai-insight-icon">🔍</span><span class="ai-insight-title" style="color:#ffb84d;">Anomaly Detection</span></div><div class="ai-anomaly-list" id="aiAnomalyList"><div class="ai-anomaly-item ok"><div class="ai-anomaly-dot" style="background:#22d87a"></div>Temperature — Normal</div><div class="ai-anomaly-item ok"><div class="ai-anomaly-dot" style="background:#22d87a"></div>Vibration — Normal</div><div class="ai-anomaly-item ok"><div class="ai-anomaly-dot" style="background:#22d87a"></div>IR Sensor — Normal</div><div class="ai-anomaly-item ok"><div class="ai-anomaly-dot" style="background:#22d87a"></div>Efficiency — Normal</div></div></div>
+      <div class="ai-insight-box" style="border-left-color:#22d87a;"><div class="ai-insight-header"><span class="ai-insight-icon">🔧</span><span class="ai-insight-title" style="color:#22d87a;">AI Recommendations</span></div><div class="ai-rec-list" id="aiRecList"><div class="ai-rec-item"><span class="ai-rec-icon">✅</span>All parameters within normal range.</div><div class="ai-rec-item"><span class="ai-rec-icon">📅</span>Continue scheduled maintenance.</div></div></div>
+    </div>
+    <div class="ai-predict-strip">
+      <span class="ai-predict-label">⚡ PREDICTIVE ANALYTICS</span>
+      <span class="ai-predict-val" id="aiPredictMaint">Next Maintenance: <span style="color:#ffb84d">Analyzing...</span></span>
+      <span class="ai-predict-sep">|</span>
+      <span class="ai-predict-val" id="aiPredictFailure">Failure Probability: <span style="color:#9b6dff">--</span></span>
+      <span class="ai-predict-sep">|</span>
+      <span class="ai-predict-val" id="aiPredictEff">Efficiency Trend: <span style="color:#22d87a">--</span></span>
+      <span class="ai-predict-sep">|</span>
+      <span class="ai-predict-val">Auto-Action: <span style="color:#00d4ff" id="aiAutoAction">MONITORING</span></span>
+    </div>
+    <!-- PPT section removed -->
+
+  </div>
+
+  <div class="target-panel">
+    <div class="target-header">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <div class="target-title"><span>◈</span> DAILY PUNCHING TARGET</div>
+        <div class="target-date-live-wrap"><span class="tdate-label">📅</span><span class="tdate-auto" id="targetAutoDate">--</span><button class="tdate-edit-btn" onclick="openDateEditModal()">✎</button></div>
+      </div>
+      <div class="target-meta-row">
+        <button class="btn-set-target" onclick="openTargetModal()">✏️ SET TARGET</button>
+        <button class="btn-reset-target" onclick="resetIRForTarget()">↺ RESET IR</button>
+      </div>
+    </div>
+    <div class="target-stats-row">
+      <div class="tstat-card tstat-date"><div class="tstat-icon">📅</div><div class="tstat-body"><div class="tstat-label">AAJ KI DATE</div><div class="tstat-val" id="tstatDate">--</div><div class="tstat-sub" id="tstatDay">--</div></div></div>
+      <div class="tstat-card tstat-reading"><div class="tstat-icon">👁</div><div class="tstat-body"><div class="tstat-label">AAJ KI READING</div><div class="tstat-val" id="tstatReading" style="color:#ff6b9d;">--</div><div class="tstat-sub" id="tstatReadingLive">IR Count (Live)</div></div></div>
+      <div class="tstat-card tstat-target"><div class="tstat-icon">🎯</div><div class="tstat-body"><div class="tstat-label">DAILY TARGET</div><div class="tstat-val" id="tstatTarget" style="color:#ffb84d;">--</div><div class="tstat-sub" id="tstatRemainSub">Remaining: --</div></div></div>
+      <div class="tstat-card tstat-pct"><div class="tstat-icon">⚡</div><div class="tstat-body"><div class="tstat-label">% COMPLETE</div><div class="tstat-val" id="tstatPct" style="color:#22d87a;">0%</div><div class="tstat-sub" id="tstatPctSub">Target set karo</div></div></div>
+    </div>
+    <div class="target-body">
+      <div class="target-numbers">
+        <div class="target-count-row"><div class="target-done" id="targetDone">0</div><div class="target-sep">/</div><div class="target-total" id="targetTotal">--</div></div>
+        <div class="target-pct-label">⚡ <span id="targetPct">0</span>% COMPLETE</div>
+        <div class="target-remain-label">Remaining: <span id="targetRemain" style="color:#ffb84d">--</span> punches</div>
+      </div>
+      <div class="target-progress-col">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-family:'Share Tech Mono',monospace;font-size:.6rem;color:#4a6280;letter-spacing:1px;">PROGRESS</span><span style="font-family:'Share Tech Mono',monospace;font-size:.6rem;color:#ff6b9d;" id="targetBarPct">0%</span></div>
+        <div class="target-bar-wrap"><div class="target-bar-fill" id="targetBarFill" style="width:0%"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:4px;"><span style="font-family:'Share Tech Mono',monospace;font-size:.55rem;color:#2a3045;">0</span><span style="font-family:'Share Tech Mono',monospace;font-size:.55rem;color:#2a3045;" id="targetBarMax">--</span></div>
+        <div class="target-pct-text" id="targetStatusText" style="margin-top:6px;color:#ff6b9d;">⏳ Target abhi set karo...</div>
+      </div>
+      <div class="punching-grid-col">
+        <div class="punching-grid-label">🔴 Punching Count (×10 per group)</div>
+        <div class="punching-groups" id="punchingGroups"><div style="font-family:'Share Tech Mono',monospace;font-size:.6rem;color:#2a3045;">Target set karo to dots dikhenge...</div></div>
+      </div>
+    </div>
+    <div class="target-complete-banner" id="targetCompleteBanner">🎯 &nbsp; DAILY TARGET COMPLETE! &nbsp; EXCELLENT WORK! &nbsp; 🎉</div>
+  </div>
+
+  <div class="main-grid">
+    <div class="gauges-panel">
+      <div class="panel-title"><span>◈</span> LIVE SENSOR GAUGES</div>
+      <div class="gauge-wrap"><div class="gauge-svg-wrap"><svg width="128" height="128" viewBox="0 0 128 128"><circle class="gauge-track" cx="64" cy="64" r="52"/><circle class="gauge-fill" id="gTemp" cx="64" cy="64" r="52" stroke="url(#gTG)" stroke-dasharray="326.73" stroke-dashoffset="163"/><defs><linearGradient id="gTG" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#22d87a"/><stop offset="50%" stop-color="#f5820a"/><stop offset="100%" stop-color="#f03e3e"/></linearGradient></defs></svg><div class="gauge-center"><div class="g-icon">🌡️</div><div class="g-val" id="gTempVal" style="color:#ffb84d">--°C</div></div></div><div class="g-name">Temp (DHT22)</div><div class="g-range">MAX 100°C</div></div>
+      <div class="gauge-wrap"><div class="gauge-svg-wrap"><svg width="128" height="128" viewBox="0 0 128 128"><circle class="gauge-track" cx="64" cy="64" r="52"/><circle class="gauge-fill" id="gHum" cx="64" cy="64" r="52" stroke="url(#gHG)" stroke-dasharray="326.73" stroke-dashoffset="163"/><defs><linearGradient id="gHG" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#005fa3"/><stop offset="100%" stop-color="#00d4ff"/></linearGradient></defs></svg><div class="gauge-center"><div class="g-icon">💧</div><div class="g-val" id="gHumVal" style="color:#00d4ff">--%</div></div></div><div class="g-name">Humidity (DHT22)</div><div class="g-range">MAX 100%</div></div>
+      <div class="gauge-wrap"><div class="gauge-svg-wrap"><svg width="128" height="128" viewBox="0 0 128 128"><circle class="gauge-track" cx="64" cy="64" r="52"/><circle class="gauge-fill" id="gVibRate" cx="64" cy="64" r="52" stroke="#3b9eff" stroke-dasharray="326.73" stroke-dashoffset="326"/></svg><div class="gauge-center"><div class="g-icon">📳</div><div class="g-val" id="gVibRateVal" style="color:#3b9eff">--</div></div></div><div class="g-name">Vib Rate /s</div><div class="g-range">SCALE 0-10</div></div>
+      <div class="gauge-wrap"><div class="gauge-svg-wrap"><svg width="128" height="128" viewBox="0 0 128 128"><circle class="gauge-track" cx="64" cy="64" r="52"/><circle class="gauge-fill" id="gIRCount" cx="64" cy="64" r="52" stroke="url(#gIRG)" stroke-dasharray="326.73" stroke-dashoffset="326"/><defs><linearGradient id="gIRG" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#cc4477"/><stop offset="100%" stop-color="#ff6b9d"/></linearGradient></defs></svg><div class="gauge-center"><div class="g-icon">👁</div><div class="g-val" id="gIRCountVal" style="color:#ff6b9d;font-size:1rem">--</div></div></div><div class="g-name">IR Object Count</div><div class="g-range">LIMIT 200</div></div>
+      <div class="gauge-wrap"><div class="gauge-svg-wrap"><svg width="128" height="128" viewBox="0 0 128 128"><circle class="gauge-track" cx="64" cy="64" r="52"/><circle class="gauge-fill" id="gIRRate" cx="64" cy="64" r="52" stroke="#ff6b9d" stroke-dasharray="326.73" stroke-dashoffset="326"/></svg><div class="gauge-center"><div class="g-icon">⚡</div><div class="g-val" id="gIRRateVal" style="color:#ff6b9d">--</div></div></div><div class="g-name">IR Rate /s</div><div class="g-range">SCALE 0-10</div><div class="ir-beam-indicator clear" id="irBeamBar"><div class="ir-beam-dot"></div><span id="irBeamText">CLEAR</span></div></div>
+      <div class="gauge-wrap"><div class="gauge-svg-wrap"><svg width="128" height="128" viewBox="0 0 128 128"><circle class="gauge-track" cx="64" cy="64" r="52"/><circle class="gauge-fill" id="gEff" cx="64" cy="64" r="52" stroke="#f5820a" stroke-dasharray="326.73" stroke-dashoffset="163"/></svg><div class="gauge-center"><div class="g-icon">⚙️</div><div class="g-val" id="gEffVal" style="color:#f5820a">--%</div></div></div><div class="g-name">Efficiency</div><div class="g-range">TARGET 95%</div></div>
+    </div>
+
+    <div class="chart-panel">
+      <div class="chart-header"><div class="chart-title"><span>◈</span> REAL-TIME TREND</div><select class="time-selector" id="timeRange"><option value="8">8 HRS</option><option value="24">24 HRS</option></select></div>
+      <div class="chart-area"><canvas id="dataChart"></canvas></div>
+    </div>
+
+    <div class="sidebar">
+      <div class="side-card">
+        <div class="panel-title"><span>◈</span> MACHINE HEALTH</div>
+        <div class="health-big">
+          <div class="health-ring-wrap"><svg width="150" height="150" viewBox="0 0 150 150"><circle class="gauge-track" cx="75" cy="75" r="62" stroke-width="15"/><circle class="gauge-fill" id="healthRing" cx="75" cy="75" r="62" stroke="#22d87a" stroke-dasharray="389.56" stroke-dashoffset="97" stroke-width="15"/></svg><div class="health-center"><div class="health-pct" id="healthPct">--%</div><div class="health-lbl">Health</div></div></div>
+          <div class="health-badge" id="healthBadge">✅ &nbsp;GOOD CONDITION</div>
+        </div>
+        <div class="mini-grid">
+          <div class="mini-stat"><div class="mini-stat-lbl">VibRate</div><div class="mini-stat-val" id="msVibRate">--/s</div></div>
+          <div class="mini-stat"><div class="mini-stat-lbl">IR Rate</div><div class="mini-stat-val" id="msIRRate">--/s</div></div>
+          <div class="mini-stat"><div class="mini-stat-lbl">Uptime</div><div class="mini-stat-val" id="msUptime">--s</div></div>
+          <div class="mini-stat"><div class="mini-stat-lbl">Efficiency</div><div class="mini-stat-val" id="msEff">--%</div></div>
+        </div>
+      </div>
+      <div class="side-card">
+        <div class="panel-title"><span>◈</span> SERVICE SCHEDULE</div>
+        <div style="margin-top:8px;"><div class="prog-label">Progress — <span id="progPct">0</span>%</div><div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div></div>
+        <div class="sched-item" onclick="openDatePicker('start')"><div class="sched-icon">📅</div><div style="flex:1;"><div class="sched-tag">Next Service (Start)</div><div class="sched-date" id="startDateDisplay">— Select Date —</div><div class="sched-days" id="startDaysLeft">CLICK TO SET DATE</div></div><div class="sched-cal">📆</div></div>
+        <div class="sched-item" onclick="openDatePicker('end')"><div class="sched-icon">🔩</div><div style="flex:1;"><div class="sched-tag">Major Overhaul (End)</div><div class="sched-date" id="endDateDisplay">— Select Date —</div><div class="sched-days" id="endDaysLeft">CLICK TO SET DATE</div></div><div class="sched-cal">📆</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-row">
+    <div class="today-stats">
+      <div class="panel-title"><span>◈</span> LIVE SENSOR SUMMARY</div>
+      <div class="stats-grid">
+        <div class="stat6"><div class="stat6-lbl">Temperature</div><div class="stat6-val" id="stTemp" style="color:#ffb84d">--°C</div></div>
+        <div class="stat6"><div class="stat6-lbl">Humidity</div><div class="stat6-val" id="stHum" style="color:#00d4ff">--%</div></div>
+        <div class="stat6"><div class="stat6-lbl">IR Count</div><div class="stat6-val" id="stIRCount" style="color:#ff6b9d">--</div></div>
+        <div class="stat6"><div class="stat6-lbl">IR Rate</div><div class="stat6-val" id="stIRRate" style="color:#ff6b9d">--/s</div></div>
+        <div class="stat6"><div class="stat6-lbl">Vib Count</div><div class="stat6-val" id="stVibCount" style="color:#3b9eff">--</div></div>
+        <div class="stat6"><div class="stat6-lbl">Vib Rate</div><div class="stat6-val" id="stVibRate" style="color:#3b9eff">--/s</div></div>
+        <div class="stat6"><div class="stat6-lbl">Health</div><div class="stat6-val" id="stHealth" style="color:#22d87a">--%</div></div>
+        <div class="stat6"><div class="stat6-lbl">Status</div><div class="stat6-val" id="stStatus" style="font-size:.8rem;color:#22d87a">--</div></div>
+      </div>
+      <div class="alert-strip" id="alertStrip"><div class="alert-dot"></div>Waiting for sensor data...</div>
+    </div>
+    <div class="today-stats">
+      <div class="panel-title"><span>◈</span> HOURLY PRODUCTION (Demo)</div>
+      <div class="chart-area" style="height:160px;margin-top:12px;"><canvas id="barChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ════ REPORT CENTER ════ -->
+  <div class="report-panel" id="reportCenter">
+    <div class="rp-header">
+      <div class="rp-title">PREMIUM REPORT CENTER</div>
+      <div class="rp-status" id="rpStatus"><div class="rp-dot"></div><span id="rpStatusText">SYSTEM READY</span></div>
+    </div>
+    <div class="rp-cards">
+      <div class="rp-card"><div class="rp-card-lbl">Reports Generated</div><div class="rp-card-val" id="rpTotalReports">0</div><div class="rp-card-sub">All-time</div></div>
+      <div class="rp-card orange"><div class="rp-card-lbl">Last Report</div><div class="rp-card-val" id="rpLastReport" style="font-size:.95rem;">—</div><div class="rp-card-sub" id="rpLastReportSub">No reports yet</div></div>
+      <div class="rp-card"><div class="rp-card-lbl">Daily Auto Report</div><div class="rp-card-val" id="rpDailyStatus" style="font-size:.95rem;">SCHEDULED</div><div class="rp-card-sub">Generates at 23:55</div></div>
+      <div class="rp-card orange"><div class="rp-card-lbl">Machine Status</div><div class="rp-card-val" id="rpMachStatus" style="font-size:.95rem;">OPERATIONAL</div><div class="rp-card-sub" id="rpMachSub">Health monitored</div></div>
+    </div>
+    <div class="rp-btn-row">
+      <button class="rp-btn pdf"  onclick="downloadReport('pdf')">📄 DOWNLOAD PDF REPORT</button>
+      <button class="rp-btn xlsx" onclick="downloadReport('xlsx')">📊 DOWNLOAD EXCEL REPORT</button>
+      <button class="rp-btn gen"  onclick="generateSmartReport()">⚡ GENERATE REPORT</button>
+      <button class="rp-btn exp"  onclick="exportPunchHistory()">📤 EXPORT PUNCH HISTORY</button>
+      <button class="rp-btn clr"  onclick="clearReportHistory()">🗑 CLEAR HISTORY</button>
+    </div>
+    <div class="rp-progress-wrap" id="rpProgressWrap">
+      <div class="rp-progress-lbl" id="rpProgressLbl">⏳ Generating report...</div>
+      <div class="rp-progress-bar"><div class="rp-progress-fill" id="rpProgressFill"></div></div>
+    </div>
+    <div class="rp-history">
+      <div class="rp-history-title">📚 REPORT HISTORY · DAILY LOGS</div>
+      <div id="rpHistoryList"><div class="rp-hist-item" style="justify-content:center;"><span style="color:#4a6280;font-style:italic;">No reports yet — generate your first report</span></div></div>
+    </div>
+  </div>
+
+  <!-- ════ PUNCHING HISTORY ════ -->
+  <div class="punch-hist-panel" id="punchHistory">
+    <div class="ph-header">
+      <div class="ph-title">ADVANCED PUNCHING HISTORY</div>
+      <div class="rp-status" style="background:rgba(255,107,157,0.1);border-color:rgba(255,107,157,0.3);color:#ff6b9d;"><div class="rp-dot" style="background:#ff6b9d;box-shadow:0 0 8px #ff6b9d;"></div>LIVE TRACKING</div>
+    </div>
+    <div class="ph-stats">
+      <div class="ph-stat"><div class="ph-stat-lbl">Total Punches Today</div><div class="ph-stat-val" id="phTotalToday">0</div><div class="ph-stat-sub">Auto-counted</div></div>
+      <div class="ph-stat"><div class="ph-stat-lbl">Last Punch Time</div><div class="ph-stat-val" id="phLastTime" style="font-size:1.05rem;">--:--:--</div><div class="ph-stat-sub" id="phLastAgo">Waiting...</div></div>
+      <div class="ph-stat"><div class="ph-stat-lbl">Punching Accuracy</div><div class="ph-stat-val" id="phAccuracy" style="color:#22d87a;">100%</div><div class="ph-stat-sub">Target match</div></div>
+      <div class="ph-stat"><div class="ph-stat-lbl">Total Records</div><div class="ph-stat-val" id="phTotalRecords">0</div><div class="ph-stat-sub">In history</div></div>
+    </div>
+    <div class="ph-controls">
+      <input class="ph-search" id="phSearch" type="text" placeholder="🔍 Search by date / time / value..." oninput="renderPunchHistory()"/>
+      <select class="ph-filter" id="phFilter" onchange="renderPunchHistory()">
+        <option value="all">All Records</option>
+        <option value="today">Today</option>
+        <option value="hour">Last Hour</option>
+        <option value="warn">Warnings Only</option>
+      </select>
+    </div>
+    <div class="ph-heatmap-wrap">
+      <div class="ph-heatmap-lbl">📅 24-Hour Activity Heatmap</div>
+      <div class="ph-heatmap" id="phHeatmap"></div>
+    </div>
+    <div class="ph-graph-wrap"><canvas id="phGraph"></canvas></div>
+    <div class="ph-table-wrap" style="margin-top:12px;">
+      <table class="ph-table">
+        <thead><tr><th>#</th><th>Date</th><th>Time</th><th>IR Count</th><th>Vib Rate</th><th>Health</th><th>Status</th></tr></thead>
+        <tbody id="phTableBody"><tr><td colspan="7" class="ph-empty">No punching records yet — waiting for live data...</td></tr></tbody>
+      </table>
+    </div>
+    <div class="rp-history-title" style="margin-top:14px;">📈 PUNCHING TIMELINE (LATEST 10)</div>
+    <div id="phTimeline" style="font-family:'Share Tech Mono',monospace;font-size:.7rem;color:#b0bcd4;"></div>
+  </div>
+
+</div><!-- /dashPage -->
+
+
+<!-- DATE EDIT MODAL -->
+<div id="dateEditOverlay" class="date-edit-modal-overlay" onclick="closeDateEditIfOutside(event)">
+  <div class="date-edit-modal">
+    <div class="date-edit-title">📅 DATE UPDATE KARO</div><div class="date-edit-sub">Target panel ki date manually set karo</div>
+    <label class="date-edit-label">SELECT DATE</label>
+    <input class="date-edit-input" id="dateEditInput" type="date"/>
+    <div class="date-edit-quick"><button class="btn-date-quick" onclick="setDateQuick(0)">Today</button><button class="btn-date-quick" onclick="setDateQuick(-1)">Yesterday</button><button class="btn-date-quick" onclick="setDateQuick(1)">Tomorrow</button></div>
+    <div class="date-edit-footer"><button class="btn-date-cancel" onclick="closeDateEditModal()">CANCEL</button><button class="btn-date-save" onclick="saveDateEdit()">✓ UPDATE DATE</button></div>
+  </div>
+</div>
+
+<!-- TARGET SET MODAL -->
+<div id="targetModalOverlay" class="target-modal-overlay" onclick="closeTargetIfOutside(event)">
+  <div class="target-modal">
+    <div class="target-modal-title">🎯 SET DAILY TARGET</div><div class="target-modal-sub">Aaj ka punching target enter karo</div>
+    <label class="target-modal-label">TARGET PUNCHES</label>
+    <input class="target-modal-input" id="targetInputVal" type="number" min="1" max="99999" placeholder="600" onkeydown="if(event.key==='Enter') saveTarget()"/>
+    <div class="target-modal-footer"><button class="btn-modal-cancel" onclick="closeTargetModal()">CANCEL</button><button class="btn-modal-save" onclick="saveTarget()">SAVE TARGET</button></div>
+  </div>
+</div>
+
+<!-- CALENDAR MODAL -->
+<div id="calOverlay" class="cal-overlay" onclick="closeCalIfOutside(event)">
+  <div class="cal-modal" id="calModal">
+    <div class="cal-which-label" id="calWhichLabel">📅 Next Service Date</div>
+    <div class="cal-header"><button class="cal-nav" onclick="calShiftMonth(-1)">&#8249;</button><div class="cal-month-label" id="calMonthLabel">April 2026</div><button class="cal-nav" onclick="calShiftMonth(1)">&#8250;</button></div>
+    <div class="cal-year-row"><button class="cal-yr-btn" onclick="calShiftYear(-1)">&#8249;&#8249;</button><span id="calYearLabel" class="cal-yr-lbl">2026</span><button class="cal-yr-btn" onclick="calShiftYear(1)">&#8250;&#8250;</button></div>
+    <div class="cal-weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+    <div class="cal-days" id="calDays"></div>
+    <div class="cal-footer"><button class="cal-cancel" onclick="closeCalendar()">CANCEL</button><button class="cal-today" onclick="calSelectToday()">TODAY</button></div>
+  </div>
+</div>
+
+</div><!-- /appPage -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+/* ══════════════════════════════════
+   PAGE NAVIGATION
+══════════════════════════════════ */
+function showLanding(){
+  document.getElementById('landingPage').style.display='block';
+  document.getElementById('appPage').style.display='none';
+}
+
+function showApp(){
+  document.getElementById('landingPage').style.display='none';
+  document.getElementById('appPage').style.display='block';
+  // If already logged in, go straight to dashboard
+  const raw=localStorage.getItem('mechguard_session');
+  if(raw){ try{ const s=JSON.parse(raw); if(s&&s.loggedIn&&s.user&&USERS[s.user]){ document.getElementById('userAvatar').textContent=s.initials; document.getElementById('userLabel').textContent=s.role; document.getElementById('loginPage').style.display='none'; document.getElementById('dashPage').style.display='flex'; if(!dashReady) initDashboard(); return; } }catch(e){ localStorage.removeItem('mechguard_session'); } }
+  document.getElementById('loginPage').style.display='flex';
+  document.getElementById('dashPage').style.display='none';
+}
+
+/* ══════════════════════════════════
+   AUTH
+══════════════════════════════════ */
+const USERS = {
+  admin:    { pass:'admin123', role:'ADMIN',    initials:'AD' },
+  engineer: { pass:'eng123',   role:'ENGINEER', initials:'EN' },
+  operator: { pass:'op123',    role:'OPERATOR', initials:'OP' },
+};
+
+function fillCred(u,p){ document.getElementById('username').value=u; document.getElementById('password').value=p; document.getElementById('loginError').classList.remove('show'); }
+function togglePwd(){ const i=document.getElementById('password'); i.type=i.type==='password'?'text':'password'; }
+
+function doLogin(){
+  const u=document.getElementById('username').value.trim().toLowerCase();
+  const p=document.getElementById('password').value;
+  const err=document.getElementById('loginError');
+  if(!USERS[u]||USERS[u].pass!==p){ err.classList.add('show'); return; }
+  err.classList.remove('show');
+  localStorage.setItem('mechguard_session',JSON.stringify({user:u,role:USERS[u].role,initials:USERS[u].initials,loggedIn:true}));
+  document.getElementById('userAvatar').textContent=USERS[u].initials;
+  document.getElementById('userLabel').textContent=USERS[u].role;
+  const ov=document.getElementById('loadingOverlay'); ov.classList.add('show');
+  const bar=document.getElementById('loadBar'); bar.style.animation='none'; void bar.offsetWidth; bar.style.animation='loadBar 1.5s ease forwards';
+  setTimeout(()=>{
+    ov.classList.remove('show');
+    document.getElementById('loginPage').style.display='none';
+    document.getElementById('dashPage').style.display='flex';
+    if(!dashReady) initDashboard();
+  },1700);
+}
+
+function doLogout(){
+  localStorage.removeItem('mechguard_session');
+  document.getElementById('dashPage').style.display='none';
+  document.getElementById('loginPage').style.display='flex';
+  document.getElementById('username').value='';
+  document.getElementById('password').value='';
+  document.getElementById('loginError').classList.remove('show');
+  // Go back to landing page
+  showLanding();
+}
+
+document.getElementById('password').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+document.getElementById('username').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('password').focus(); });
+
+// Check if already logged in on page load
+(function(){
+  const raw=localStorage.getItem('mechguard_session');
+  if(raw){ try{ const s=JSON.parse(raw); if(s&&s.loggedIn) { showApp(); return; } }catch(e){ localStorage.removeItem('mechguard_session'); } }
+})();
+
+/* ══════════════════════════════════
+   LANDING PAGE — Scroll reveal + cursor glow
+══════════════════════════════════ */
+const reveals=document.querySelectorAll('.reveal');
+const io=new IntersectionObserver((entries)=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } }); },{threshold:0.15});
+reveals.forEach(el=>io.observe(el));
+
+const glow=document.createElement('div');
+Object.assign(glow.style,{position:'fixed',pointerEvents:'none',zIndex:'9999',width:'320px',height:'320px',borderRadius:'50%',background:'radial-gradient(circle, rgba(0,245,255,0.07) 0%, transparent 70%)',transform:'translate(-50%,-50%)',transition:'left 0.12s ease, top 0.12s ease',left:'-999px',top:'-999px'});
+document.body.appendChild(glow);
+document.addEventListener('mousemove',e=>{ glow.style.left=e.clientX+'px'; glow.style.top=e.clientY+'px'; });
+
+/* ══════════════════════════════════
+   GAUGE ENGINE
+══════════════════════════════════ */
+const GC=326.73, HRC=389.56;
+function setGauge(id,pct){ const el=document.getElementById(id); if(el) el.style.strokeDashoffset=GC-(GC*Math.min(100,Math.max(0,pct))/100); }
+function setHealthGauge(pct){ const el=document.getElementById('healthRing'); if(el) el.style.strokeDashoffset=HRC-(HRC*Math.min(100,Math.max(0,pct))/100); }
+
+/* ══════════════════════════════════
+   DASHBOARD INIT
+══════════════════════════════════ */
+let lineChart, dashReady=false;
+function tickClock(){ const el=document.getElementById('clock'); if(el) el.textContent=new Date().toLocaleTimeString('en-GB'); }
+
+function initDashboard(){
+  dashReady=true;
+  tickClock(); setInterval(tickClock,1000);
+  const ctx=document.getElementById('dataChart').getContext('2d');
+  lineChart=new Chart(ctx,{type:'line',data:{labels:['--','--','--','--','--','--'],datasets:[{label:'Temp (°C)',data:[0,0,0,0,0,0],borderColor:'#f5820a',backgroundColor:'rgba(245,130,10,0.08)',tension:0.4,fill:true,yAxisID:'y'},{label:'Humidity (%)',data:[0,0,0,0,0,0],borderColor:'#00d4ff',backgroundColor:'rgba(0,212,255,0.06)',tension:0.4,fill:true,yAxisID:'y2'},{label:'IR Count',data:[0,0,0,0,0,0],borderColor:'#ff6b9d',backgroundColor:'rgba(255,107,157,0.06)',tension:0.4,fill:false,yAxisID:'y3'}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:'#6b7590',font:{family:'Share Tech Mono',size:10}}},tooltip:{backgroundColor:'#131720',titleColor:'#e8ecf4',bodyColor:'#6b7590',borderColor:'#2a3045',borderWidth:1}},scales:{y:{type:'linear',position:'left',grid:{color:'rgba(42,48,69,0.5)'},ticks:{color:'#6b7590',font:{family:'Share Tech Mono',size:10}},title:{display:true,text:'Temp °C',color:'#f5820a',font:{family:'Share Tech Mono'}}},y2:{type:'linear',position:'right',grid:{drawOnChartArea:false},ticks:{color:'#00d4ff',font:{family:'Share Tech Mono',size:10}},title:{display:true,text:'Humidity %',color:'#00d4ff',font:{family:'Share Tech Mono'}},min:0,max:100},y3:{type:'linear',position:'right',grid:{drawOnChartArea:false},ticks:{color:'#ff6b9d',font:{family:'Share Tech Mono',size:10}},title:{display:true,text:'IR Count',color:'#ff6b9d',font:{family:'Share Tech Mono'}}},x:{grid:{color:'rgba(42,48,69,0.5)'},ticks:{color:'#6b7590',font:{family:'Share Tech Mono',size:10}}}}}});
+  const bCtx=document.getElementById('barChart').getContext('2d');
+  new Chart(bCtx,{type:'bar',data:{labels:['08','09','10','11','12','13','14','15','16','17'],datasets:[{label:'Objects/hr',data:[820,910,870,950,760,880,920,910,880,647],backgroundColor:'rgba(255,107,157,0.5)',borderColor:'#ff6b9d',borderWidth:1,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#131720',titleColor:'#e8ecf4',bodyColor:'#6b7590',borderColor:'#2a3045',borderWidth:1}},scales:{y:{grid:{color:'rgba(42,48,69,0.5)'},ticks:{color:'#6b7590',font:{family:'Share Tech Mono',size:10}}},x:{grid:{color:'rgba(42,48,69,0.5)'},ticks:{color:'#6b7590',font:{family:'Share Tech Mono',size:10}}}}}});
+  const savedIP=localStorage.getItem('mechguard_esp_ip')||'';
+  if(savedIP){ document.getElementById('espIpInput').value=savedIP; espIP=savedIP; startFetching(); }
+  initSchedule();
+  initTarget();
+}
+
+/* ══════════════════════════════════
+   ESP8266 INTEGRATION
+══════════════════════════════════ */
+let espIP='', fetchTimer=null, isOnline=false, lastIRCount=0;
+function saveESPIP(){ const ip=document.getElementById('espIpInput').value.trim().replace(/\/+$/,''); if(!ip){ showIPStatus('❌ IP khali hai!','error'); return; } espIP=ip; localStorage.setItem('mechguard_esp_ip',ip); showIPStatus('✅ Saved — connecting...','ok'); startFetching(); }
+function showIPStatus(msg,type){ const el=document.getElementById('ipStatus'); if(!el) return; el.textContent=msg; el.style.color=type==='ok'?'#22d87a':type==='error'?'#f03e3e':'#ffb84d'; }
+function setConnStatus(online){ isOnline=online; const dot=document.getElementById('connDot'),txt=document.getElementById('connText'),pill=document.getElementById('connPill'); if(!dot) return; if(online){ dot.style.background='#22d87a';txt.textContent='ESP8266 LIVE';pill.style.borderColor='rgba(34,216,122,0.3)';pill.style.background='rgba(34,216,122,0.1)';txt.style.color='#22d87a'; }else{ dot.style.background='#f03e3e';txt.textContent='OFFLINE';pill.style.borderColor='rgba(240,62,62,0.3)';pill.style.background='rgba(240,62,62,0.08)';txt.style.color='#f03e3e'; } }
+async function fetchData(){ if(!espIP){ showIPStatus('⚠️ IP set karo pehle!','warn'); return; } try{ const res=await fetch(`http://${espIP}/data`,{signal:AbortSignal.timeout(3000)}); if(!res.ok) throw new Error(); const d=await res.json(); setConnStatus(true); showIPStatus(`✅ Live — ${espIP}`,'ok'); applyData(d); }catch(e){ setConnStatus(false); showIPStatus(`❌ Fail: ${espIP}`,'error'); } }
+function applyData(d){
+  const temp=parseFloat(d.temperature)||0,hum=parseFloat(d.humidity)||0,vibCnt=parseInt(d.punchCount)||0,vibR=parseFloat(d.vibRate)||0,vibAct=d.vibActive===true,irCnt=parseInt(d.irPunchCount)||0,irR=parseFloat(d.irPunchRate)||0,irBeam=d.irDetected===true,health=parseFloat(d.health)||0,eff=parseFloat(d.efficiency)||0,status=d.status||'UNKNOWN',uptime=parseInt(d.uptime)||0;
+  lastIRCount=irCnt;
+  setText('kpiTemp',temp.toFixed(1)); setBadge('kpiTempBadge',temp>60?'crit':temp>50?'warn':'ok',temp>60?'CRITICAL':temp>50?'HIGH':'NORMAL');
+  setText('kpiHum',hum.toFixed(0)); setBadge('kpiHumBadge',hum>85?'warn':hum<30?'warn':'ok',hum>85?'HIGH':hum<30?'LOW':'NORMAL');
+  setText('kpiVibCount',vibCnt.toLocaleString()); setBadge('kpiVibBadge',vibCnt>90?'crit':vibCnt>50?'warn':'ok',vibCnt>90?'DANGER':vibCnt>50?'HIGH':'NORMAL');
+  setText('kpiVibRate',vibR.toFixed(2)); setBadge('kpiVibRateBadge',vibR>5?'crit':vibR>2?'warn':'ok',vibR>5?'HIGH':vibR>0.5?'ACTIVE':'LOW');
+  setText('kpiIRCount',irCnt.toLocaleString()); setBadge('kpiIRBadge',irCnt>90?'crit':'ir-off',irCnt>90?'DANGER!':'NORMAL');
+  setText('kpiIRRate',irR.toFixed(2)); setBadge('kpiIRRateBadge',irR>5?'crit':irR>2?'warn':'ir-off',irR>5?'HIGH':irR>0.5?'ACTIVE':'LOW');
+  setText('kpiIRBeam',irBeam?'BLOCKED':'CLEAR'); setBadge('kpiIRBeamBadge',irBeam?'ir-on':'ir-off',irBeam?'OBJECT!':'NO OBJECT');
+  document.getElementById('kpiIRBeam').style.color=irBeam?'#ff6b9d':'#22d87a';
+  setText('gTempVal',temp.toFixed(1)+'°C'); setText('gHumVal',hum.toFixed(0)+'%'); setText('gVibRateVal',vibR.toFixed(2)); setText('gIRCountVal',irCnt.toLocaleString()); setText('gIRRateVal',irR.toFixed(2)); setText('gEffVal',eff.toFixed(0)+'%');
+  setGauge('gTemp',(temp/100)*100); setGauge('gHum',hum); setGauge('gVibRate',Math.min(100,(vibR/10)*100)); setGauge('gIRCount',Math.min(100,(irCnt/200)*100)); setGauge('gIRRate',Math.min(100,(irR/10)*100)); setGauge('gEff',Math.min(100,eff)); setHealthGauge(health);
+  const beamBar=document.getElementById('irBeamBar'),beamTxt=document.getElementById('irBeamText');
+  if(irBeam){beamBar.className='ir-beam-indicator blocked';beamTxt.textContent='BLOCKED';}else{beamBar.className='ir-beam-indicator clear';beamTxt.textContent='CLEAR';}
+  setText('healthPct',health.toFixed(0)+'%');
+  const hEl=document.getElementById('healthPct'); if(hEl) hEl.style.color=health>=70?'#22d87a':health>=40?'#fb923c':'#f03e3e';
+  const badge=document.getElementById('healthBadge');
+  if(health>=70){badge.className='health-badge';badge.innerHTML='✅ &nbsp;GOOD CONDITION';}else if(health>=40){badge.className='health-badge warn';badge.innerHTML='⚠️ &nbsp;NEEDS ATTENTION';}else{badge.className='health-badge crit';badge.innerHTML='🔴 &nbsp;CRITICAL';}
+  const pill=document.getElementById('mainStatusPill');
+  if(pill){pill.innerHTML=`<div class="status-dot" style="background:${health>=70?'#22d87a':'#f03e3e'}"></div>${status}`;pill.style.borderColor=health>=70?'rgba(34,216,122,0.3)':'rgba(240,62,62,0.3)';pill.style.background=health>=70?'rgba(34,216,122,0.1)':'rgba(240,62,62,0.1)';pill.style.color=health>=70?'#22d87a':'#f03e3e';}
+  setText('msVibRate',vibR.toFixed(2)+'/s'); setText('msIRRate',irR.toFixed(2)+'/s'); setText('msUptime',uptime+'s'); setText('msEff',eff.toFixed(0)+'%');
+  setText('stTemp',temp.toFixed(1)+'°C'); setText('stHum',hum.toFixed(0)+'%'); setText('stIRCount',irCnt.toLocaleString()); setText('stIRRate',irR.toFixed(2)+'/s'); setText('stVibCount',vibCnt.toLocaleString()); setText('stVibRate',vibR.toFixed(2)+'/s'); setText('stHealth',health.toFixed(0)+'%'); setText('stStatus',status);
+  const aEl=document.getElementById('alertStrip');
+  if(aEl){let aMsg='',aColor='';if(temp>60){aMsg=`⚠️ TEMP CRITICAL: ${temp.toFixed(1)}°C`;aColor='rgba(240,62,62,0.15)';aEl.style.color='#f03e3e';}else if(irCnt>90){aMsg=`👁 IR COUNT HIGH: ${irCnt}`;aColor='rgba(255,107,157,0.12)';aEl.style.color='#ff6b9d';}else{aMsg=`✅ ALL NORMAL — Temp:${temp.toFixed(1)}°C | IR:${irCnt} | Vib:${vibCnt}`;aColor='rgba(34,216,122,0.06)';aEl.style.color='#22d87a';}aEl.style.background=aColor;aEl.innerHTML=`<div class="alert-dot"></div>${aMsg}`;}
+  const now=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  if(lineChart){lineChart.data.labels.push(now);lineChart.data.labels.shift();lineChart.data.datasets[0].data.push(parseFloat(temp.toFixed(1)));lineChart.data.datasets[0].data.shift();lineChart.data.datasets[1].data.push(parseFloat(hum.toFixed(0)));lineChart.data.datasets[1].data.shift();lineChart.data.datasets[2].data.push(irCnt);lineChart.data.datasets[2].data.shift();lineChart.update('none');}
+  updateTargetUI(irCnt);
+  updateAIMetrics(temp,hum,vibCnt,vibR,irCnt,irR,health,eff,status);
+}
+function setText(id,val){const el=document.getElementById(id);if(el)el.textContent=val;}
+function setBadge(id,cls,txt){const el=document.getElementById(id);if(!el)return;el.textContent=txt;el.className='kpi-badge '+cls;}
+function startFetching(){if(fetchTimer)clearInterval(fetchTimer);fetchData();fetchTimer=setInterval(fetchData,2500);}
+async function resetIR(){if(!espIP){alert('Pehle ESP8266 IP set karo!');return;}try{await fetch(`http://${espIP}/reset-ir`);showIPStatus('✅ IR reset!','ok');}catch(e){showIPStatus('❌ IR Reset fail','error');}}
+async function resetVib(){if(!espIP){alert('Pehle ESP8266 IP set karo!');return;}try{await fetch(`http://${espIP}/reset-vib`);showIPStatus('✅ Vib reset!','ok');}catch(e){showIPStatus('❌ Vib Reset fail','error');}}
+
+/* ══ SERVICE SCHEDULE ══ */
+const LS_START='mechguard_startDate',LS_END='mechguard_endDate';
+function fmtDate(s){if(!s)return'— Select Date —';const d=new Date(s+'T00:00:00');return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});}
+function daysLeft(s){if(!s)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(s+'T00:00:00')-t)/86400000);}
+function daysLbl(n){if(n===null)return'CLICK TO SET DATE';if(n<0)return Math.abs(n)+' DAYS OVERDUE';if(n===0)return'DUE TODAY';return n+' DAYS LEFT';}
+function calcProg(s,e){if(!s||!e)return null;const t=new Date();t.setHours(0,0,0,0);const st=new Date(s+'T00:00:00'),en=new Date(e+'T00:00:00');if(en<=st)return null;return Math.min(100,Math.max(0,Math.round(((t-st)/(en-st))*100)));}
+function updateScheduleUI(){const s=localStorage.getItem(LS_START)||'',e=localStorage.getItem(LS_END)||'';setText('startDateDisplay',fmtDate(s));const sd=daysLeft(s);setText('startDaysLeft',daysLbl(sd));if(document.getElementById('startDaysLeft'))document.getElementById('startDaysLeft').style.color=sd!==null&&sd<=7?'#f03e3e':sd!==null&&sd<=30?'#ffb84d':'';setText('endDateDisplay',fmtDate(e));const ed=daysLeft(e);setText('endDaysLeft',daysLbl(ed));if(document.getElementById('endDaysLeft'))document.getElementById('endDaysLeft').style.color=ed!==null&&ed<=30?'#f03e3e':ed!==null&&ed<=90?'#ffb84d':'';const p=calcProg(s,e),fill=document.getElementById('progFill'),pctEl=document.getElementById('progPct');if(p!==null&&fill&&pctEl){fill.style.width=p+'%';pctEl.textContent=p;}else if(fill&&pctEl){fill.style.width='0%';pctEl.textContent='0';}}
+function initSchedule(){if(!localStorage.getItem(LS_START)){const d=new Date();d.setDate(d.getDate()+4);localStorage.setItem(LS_START,d.toISOString().slice(0,10));}if(!localStorage.getItem(LS_END)){const d=new Date();d.setDate(d.getDate()+139);localStorage.setItem(LS_END,d.toISOString().slice(0,10));}updateScheduleUI();setInterval(updateScheduleUI,60000);}
+
+/* ══ CALENDAR ══ */
+let calWhich='start',calYear=new Date().getFullYear(),calMonth=new Date().getMonth(),calSel=null;
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function openDatePicker(w){calWhich=w;const saved=localStorage.getItem(w==='start'?LS_START:LS_END);if(saved){const d=new Date(saved+'T00:00:00');calYear=d.getFullYear();calMonth=d.getMonth();calSel=saved;}else{const n=new Date();calYear=n.getFullYear();calMonth=n.getMonth();calSel=null;}setText('calWhichLabel',w==='start'?'📅 Next Service Date':'🔩 Major Overhaul Date');renderCal();document.getElementById('calOverlay').classList.add('open');}
+function renderCal(){const today=new Date();today.setHours(0,0,0,0);const fd=new Date(calYear,calMonth,1).getDay(),dim=new Date(calYear,calMonth+1,0).getDate();setText('calMonthLabel',MONTHS[calMonth]+' '+calYear);setText('calYearLabel',calYear);const g=document.getElementById('calDays');g.innerHTML='';for(let i=0;i<fd;i++){const b=document.createElement('div');b.className='cal-day empty';g.appendChild(b);}for(let d=1;d<=dim;d++){const cell=document.createElement('div');cell.className='cal-day';cell.textContent=d;const ds=calYear+'-'+String(calMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');const dt=new Date(calYear,calMonth,d);if(dt.getTime()===today.getTime())cell.classList.add('today');if(ds===calSel)cell.classList.add('selected');cell.onclick=()=>calPick(ds);g.appendChild(cell);}}
+function calPick(ds){calSel=ds;renderCal();setTimeout(()=>{localStorage.setItem(calWhich==='start'?LS_START:LS_END,ds);updateScheduleUI();closeCalendar();},180);}
+function calSelectToday(){const t=new Date();calPick(t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'));}
+function calShiftMonth(d){calMonth+=d;if(calMonth<0){calMonth=11;calYear--;}if(calMonth>11){calMonth=0;calYear++;}renderCal();}
+function calShiftYear(d){calYear+=d;renderCal();}
+function closeCalendar(){document.getElementById('calOverlay').classList.remove('open');}
+function closeCalIfOutside(e){if(e.target===document.getElementById('calOverlay'))closeCalendar();}
+
+/* ══ TARGET SYSTEM ══ */
+const LS_TARGET_KEY='mechguard_target_val',LS_TARGET_DATE_KEY='mechguard_target_date',LS_TARGET_MANUAL='mechguard_date_manual';
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function offsetDateStr(offset){const d=new Date();d.setDate(d.getDate()+offset);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function shortDate(s){if(!s)return'--';return new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}
+function dayName(s){if(!s)return'--';return new Date(s+'T00:00:00').toLocaleDateString('en-IN',{weekday:'long'});}
+function getActiveDate(){const manual=localStorage.getItem(LS_TARGET_MANUAL);if(manual==='1'){return localStorage.getItem(LS_TARGET_DATE_KEY)||todayStr();}const today=todayStr();localStorage.setItem(LS_TARGET_DATE_KEY,today);return today;}
+function getTarget(){return parseInt(localStorage.getItem(LS_TARGET_KEY))||0;}
+function openDateEditModal(){const cur=getActiveDate();document.getElementById('dateEditInput').value=cur;document.getElementById('dateEditOverlay').classList.add('open');setTimeout(()=>document.getElementById('dateEditInput').focus(),100);}
+function closeDateEditModal(){document.getElementById('dateEditOverlay').classList.remove('open');}
+function closeDateEditIfOutside(e){if(e.target===document.getElementById('dateEditOverlay'))closeDateEditModal();}
+function setDateQuick(offset){document.getElementById('dateEditInput').value=offsetDateStr(offset);}
+function saveDateEdit(){const val=document.getElementById('dateEditInput').value;if(!val){alert('Date select karo!');return;}if(val===todayStr()){localStorage.removeItem(LS_TARGET_MANUAL);localStorage.setItem(LS_TARGET_DATE_KEY,val);}else{localStorage.setItem(LS_TARGET_MANUAL,'1');localStorage.setItem(LS_TARGET_DATE_KEY,val);}closeDateEditModal();updateTargetUI(lastIRCount);}
+function openTargetModal(){const cur=getTarget();document.getElementById('targetInputVal').value=cur>0?cur:'';document.getElementById('targetModalOverlay').classList.add('open');setTimeout(()=>document.getElementById('targetInputVal').focus(),100);}
+function closeTargetModal(){document.getElementById('targetModalOverlay').classList.remove('open');}
+function closeTargetIfOutside(e){if(e.target===document.getElementById('targetModalOverlay'))closeTargetModal();}
+function saveTarget(){const val=parseInt(document.getElementById('targetInputVal').value);if(!val||val<1){alert('Valid target daalo (min 1)!');return;}localStorage.setItem(LS_TARGET_KEY,val);closeTargetModal();updateTargetUI(lastIRCount);}
+async function resetIRForTarget(){if(!espIP){alert('Pehle ESP8266 IP set karo!');return;}try{await fetch(`http://${espIP}/reset-ir`);showIPStatus('✅ IR Counter reset!','ok');lastIRCount=0;updateTargetUI(0);}catch(e){showIPStatus('❌ IR Reset fail','error');}}
+function updateTargetUI(irCount){lastIRCount=irCount;const target=getTarget(),activeDate=getActiveDate(),isManual=localStorage.getItem(LS_TARGET_MANUAL)==='1',done=irCount,pct=target>0?Math.min(100,Math.round((done/target)*100)):0,remain=target>0?Math.max(0,target-done):null;
+const autoDateEl=document.getElementById('targetAutoDate');if(autoDateEl){autoDateEl.textContent=shortDate(activeDate)+(isManual?' ✎':' (Auto)');autoDateEl.style.color=isManual?'#ffb84d':'#00d4ff';}
+setText('tstatDate',shortDate(activeDate));setText('tstatDay',dayName(activeDate));setText('tstatReading',done.toLocaleString('en-IN'));const readingSubEl=document.getElementById('tstatReadingLive');if(readingSubEl)readingSubEl.textContent=isManual?'IR Count (Manual Date)':'IR Count (Live — Auto)';setText('tstatTarget',target>0?target.toLocaleString('en-IN'):'Not Set');const remainSubEl=document.getElementById('tstatRemainSub');if(remainSubEl)remainSubEl.textContent=remain!==null?'Remaining: '+remain.toLocaleString('en-IN'):'Target set karo';const targetStatEl=document.getElementById('tstatTarget');if(targetStatEl)targetStatEl.style.color=target>0?'#ffb84d':'#4a6280';setText('tstatPct',pct+'%');const pctEl=document.getElementById('tstatPct');if(pctEl)pctEl.style.color=pct>=100?'#22d87a':pct>=50?'#ffb84d':'#ff6b9d';const pctSubEl=document.getElementById('tstatPctSub');if(pctSubEl){if(target===0)pctSubEl.textContent='Target set karo';else if(pct>=100)pctSubEl.textContent='🏆 Complete!';else pctSubEl.textContent=done.toLocaleString('en-IN')+' / '+target.toLocaleString('en-IN');}
+setText('targetDone',done.toLocaleString('en-IN'));setText('targetTotal',target>0?target.toLocaleString('en-IN'):'--');setText('targetPct',pct);setText('targetRemain',remain!==null?remain.toLocaleString('en-IN'):'--');setText('targetBarMax',target>0?target.toLocaleString('en-IN'):'--');setText('targetBarPct',pct+'%');
+const barFill=document.getElementById('targetBarFill');if(barFill){barFill.style.width=pct+'%';barFill.className='target-bar-fill'+(pct>=100?' complete':'');}
+const statusEl=document.getElementById('targetStatusText');if(statusEl){if(target===0){statusEl.textContent='⏳ Target set karo';statusEl.style.color='#4a6280';}else if(pct>=100){statusEl.textContent='🏆 TARGET COMPLETE!';statusEl.style.color='#22d87a';}else if(pct>=50){statusEl.textContent='💪 Aadha ho gaya! '+remain.toLocaleString('en-IN')+' baki';statusEl.style.color='#ffb84d';}else{statusEl.textContent='⚡ '+done.toLocaleString('en-IN')+' / '+target.toLocaleString('en-IN');statusEl.style.color='#ff6b9d';}}
+const banner=document.getElementById('targetCompleteBanner');if(banner)banner.className='target-complete-banner'+(pct>=100?' show':'');
+renderPunchingDots(done,target);}
+function renderPunchingDots(done,target){const container=document.getElementById('punchingGroups');if(!container)return;container.innerHTML='';if(target===0){container.innerHTML='<div style="font-family:Share Tech Mono,monospace;font-size:.6rem;color:#2a3045;padding:4px;">Target set karo to dots dikhenge...</div>';return;}const totalGroups=Math.ceil(target/10),completedFull=Math.floor(done/10),partial=done%10;for(let g=0;g<totalGroups;g++){const groupEl=document.createElement('div');groupEl.className='punch-group';const dotsInGroup=(g<totalGroups-1)?10:(target%10===0?10:target%10);for(let dd=0;dd<dotsInGroup;dd++){const dot=document.createElement('div');dot.className=g<completedFull?'punch-dot':(g===completedFull&&dd<partial?'punch-dot':'punch-dot empty');groupEl.appendChild(dot);}const lbl=document.createElement('span');lbl.className='punch-group-num';lbl.textContent=Math.min(target,(g+1)*10);groupEl.appendChild(lbl);container.appendChild(groupEl);}}
+function initTarget(){if(!localStorage.getItem(LS_TARGET_MANUAL))localStorage.setItem(LS_TARGET_DATE_KEY,todayStr());updateTargetUI(lastIRCount);setInterval(()=>{if(localStorage.getItem(LS_TARGET_MANUAL)!=='1'){localStorage.setItem(LS_TARGET_DATE_KEY,todayStr());updateTargetUI(lastIRCount);}},60000);}
+
+/* ══ AI ENGINE ══ */
+let lastSensorSnapshot=null;
+function updateAIMetrics(temp,hum,vibCnt,vibR,irCnt,irR,health,eff,status){lastSensorSnapshot={temp,hum,vibCnt,vibR,irCnt,irR,health,eff,status};let score=0;const tempScore=temp>60?1:temp>50?0.5:temp>40?0.2:0,vibScore=vibR>5?1:vibR>2?0.5:vibR>0.5?0.15:0,irScore=irR>5?0.8:irR>3?0.4:irCnt>90?0.3:0,effScore=eff<40?1:eff<60?0.5:eff<75?0.2:0;score=Math.min(1,tempScore*0.30+vibScore*0.35+irScore*0.20+effScore*0.15);const anomalyPct=Math.round(score*100);setText('aiAnomalyScore',score.toFixed(2));const aBar=document.getElementById('aiAnomalyBar'),aEl=document.getElementById('aiAnomalyScore'),aLbl=document.getElementById('aiAnomalyLabel');if(score>=0.6){aEl.className='ai-metric-val ai-status-critical';if(aBar){aBar.className='ai-metric-bar-fill ai-bar-critical';aBar.style.width=anomalyPct+'%';}aLbl.textContent='Critical anomaly!';}else if(score>=0.3){aEl.className='ai-metric-val ai-status-warning';if(aBar){aBar.className='ai-metric-bar-fill ai-bar-warning';aBar.style.width=anomalyPct+'%';}aLbl.textContent='Warning-level anomaly';}else{aEl.className='ai-metric-val ai-status-normal';if(aBar){aBar.className='ai-metric-bar-fill ai-bar-normal';aBar.style.width=Math.max(5,anomalyPct)+'%';}aLbl.textContent='No anomalies';}
+let aiStatus,aiConf,statusClass,barClass;if(score>=0.6||temp>60){aiStatus='CRITICAL';aiConf=Math.round(75+score*20)+'%';statusClass='ai-status-critical';barClass='ai-bar-critical';}else if(score>=0.25||temp>50||vibR>2){aiStatus='WARNING';aiConf=Math.round(65+score*25)+'%';statusClass='ai-status-warning';barClass='ai-bar-warning';}else{aiStatus='NORMAL';aiConf=Math.round(85+(1-score)*12)+'%';statusClass='ai-status-normal';barClass='ai-bar-normal';}
+const sEl=document.getElementById('aiStatusVal');if(sEl){sEl.textContent=aiStatus;sEl.className='ai-metric-val '+statusClass;}setText('aiConfidence','Confidence: '+aiConf);const cBar=document.getElementById('aiConfBar');if(cBar){cBar.className='ai-metric-bar-fill '+barClass;cBar.style.width=aiConf;}
+let risk,riskPct,riskColor;if(score>=0.6){risk='HIGH';riskPct=80;riskColor='#f03e3e';}else if(score>=0.3){risk='MEDIUM';riskPct=50;riskColor='#ffb84d';}else{risk='LOW';riskPct=15;riskColor='#9b6dff';}
+const rEl=document.getElementById('aiRiskVal');if(rEl){rEl.textContent=risk;rEl.style.color=riskColor;}const rBar=document.getElementById('aiRiskBar');if(rBar)rBar.style.width=riskPct+'%';
+let ttf,ttfColor;if(score>=0.7){ttf='< 2 hrs';ttfColor='#f03e3e';}else if(score>=0.3){ttf='1–3 days';ttfColor='#ffb84d';}else{ttf='> 30 days';ttfColor='#22d87a';}
+const tEl=document.getElementById('aiTTFVal');if(tEl){tEl.textContent=ttf;tEl.style.color=ttfColor;}
+const recs=[];if(temp>60)recs.push({icon:'🚨',txt:'EMERGENCY: Shut down machine immediately!'});else if(vibR>5)recs.push({icon:'📳',txt:'CRITICAL vibration — inspect bearings now'});if(recs.length===0){recs.push({icon:'✅',txt:'All parameters within normal operating range.'});recs.push({icon:'📅',txt:'Continue scheduled maintenance as planned.'});}
+const recList=document.getElementById('aiRecList');if(recList)recList.innerHTML=recs.map(r=>`<div class="ai-rec-item"><span class="ai-rec-icon">${r.icon}</span>${r.txt}</div>`).join('');
+const maintDays=score<0.1?'~30 days':score<0.3?'~14 days':'~7 days',failProb=Math.round(score*100)+'%',effTrend=eff>80?'↗ Improving':eff>65?'→ Stable':'↘ Declining',autoAct=score>=0.6?'⚠ AUTO-SHUTDOWN':score>=0.3?'⚡ ALERT MODE':'✅ MONITORING';
+const pmEl=document.getElementById('aiPredictMaint');if(pmEl)pmEl.innerHTML=`Next Maintenance: <span style="color:#ffb84d">${maintDays}</span>`;const pfEl=document.getElementById('aiPredictFailure');if(pfEl)pfEl.innerHTML=`Failure Probability: <span style="color:${score>=0.5?'#f03e3e':'#9b6dff'}">${failProb}</span>`;const peEl=document.getElementById('aiPredictEff');if(peEl)peEl.innerHTML=`Efficiency Trend: <span style="color:${eff>80?'#22d87a':'#f03e3e'}">${effTrend}</span>`;const aaEl=document.getElementById('aiAutoAction');if(aaEl){aaEl.textContent=autoAct;aaEl.style.color=score>=0.6?'#f03e3e':score>=0.3?'#ffb84d':'#00d4ff';}
+const badge=document.getElementById('aiThinkingBadge');if(badge){badge.textContent=aiStatus;badge.style.color=score>=0.6?'#f03e3e':score>=0.3?'#ffb84d':'#22d87a';badge.style.background=score>=0.6?'rgba(240,62,62,0.12)':score>=0.3?'rgba(255,184,77,0.1)':'rgba(34,216,122,0.1)';}}
+
+async function runAIAnalysis(){const btn=document.getElementById('btnAIAnalyze'),ic=document.getElementById('aiInsightContent');if(!lastSensorSnapshot){ic.innerHTML='<div class="ai-insight-loading"><div class="ai-dots"><span></span><span></span><span></span></div>No sensor data yet.</div>';return;}btn.disabled=true;btn.textContent='⏳ ANALYZING...';ic.innerHTML='<div class="ai-insight-loading"><div class="ai-dots"><span></span><span></span><span></span></div>Claude AI analyzing...</div>';const s=lastSensorSnapshot,prompt=`You are an industrial AI engineer analyzing a punching machine. Sensor data: Temp=${s.temp.toFixed(1)}°C, Vib Rate=${s.vibR.toFixed(2)}/s, IR Count=${s.irCnt}, IR Rate=${s.irR.toFixed(2)}/s, Health=${s.health.toFixed(0)}%, Efficiency=${s.eff.toFixed(0)}%. In 3 sentences: classify condition, identify risk, give immediate action.`;
+try{const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});const data=await res.json();const txt=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');ic.innerHTML=`<div class="ai-insight-text">${txt||'Analysis complete.'}</div>`;}catch(e){let ins=s.temp>60?`CRITICAL: Temperature at ${s.temp.toFixed(1)}°C — shut down immediately.`:s.vibR>5?`WARNING: Vibration at ${s.vibR.toFixed(2)}/s — inspect bearings.`:`Machine normal — temp ${s.temp.toFixed(1)}°C, vib ${s.vibR.toFixed(2)}/s.`;ic.innerHTML=`<div class="ai-insight-text">${ins}</div>`;}
+btn.disabled=false;btn.textContent='⚡ RUN AI ANALYSIS';}
+
+/* ══════════════════════════════════════════
+   REPORT CENTER + PUNCH HISTORY ENGINE
+══════════════════════════════════════════ */
+const LS_REPORT_HIST='mechguard_report_history';
+const LS_PUNCH_HIST='mechguard_punch_history';
+let phChart=null, lastRecordedIR=-1;
+
+function loadReportHistory(){ try{ return JSON.parse(localStorage.getItem(LS_REPORT_HIST)||'[]'); }catch(e){ return []; } }
+function saveReportHistory(arr){ localStorage.setItem(LS_REPORT_HIST,JSON.stringify(arr.slice(-50))); }
+function loadPunchHistory(){ try{ return JSON.parse(localStorage.getItem(LS_PUNCH_HIST)||'[]'); }catch(e){ return []; } }
+function savePunchHistory(arr){ localStorage.setItem(LS_PUNCH_HIST,JSON.stringify(arr.slice(-2000))); }
+
+function nowStamp(){ const d=new Date(); return d.toISOString(); }
+function fmtTime(iso){ try{ return new Date(iso).toLocaleTimeString('en-GB'); }catch(e){ return '--'; } }
+function fmtFullDate(iso){ try{ return new Date(iso).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }catch(e){ return '--'; } }
+
+/* === Report download generators === */
+function buildReportContent(){
+  const s=lastSensorSnapshot||{temp:0,hum:0,vibCnt:0,vibR:0,irCnt:0,irR:0,health:0,eff:0,status:'NO DATA'};
+  const target=getTarget(); const done=lastIRCount;
+  const punches=loadPunchHistory();
+  return {
+    generatedAt:new Date().toLocaleString('en-GB'),
+    machine:'PUNCHING MACHINE — UNIT A | LINE 3',
+    snapshot:s, target, done,
+    accuracy: target>0?Math.min(100,Math.round((done/target)*100)):0,
+    totalRecords: punches.length,
+    recentPunches: punches.slice(-20)
+  };
+}
+
+function downloadFile(filename, content, mime){
+  const blob=new Blob([content],{type:mime});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),200);
+}
+
+function generatePDFReport(){
+  const r=buildReportContent();
+  // Lightweight printable HTML packaged as .pdf via browser data url isn't possible without a lib.
+  // We generate a self-contained printable HTML with .pdf-friendly styling and trigger download.
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>MECHGUARD Report ${r.generatedAt}</title>
+  <style>body{font-family:Arial;color:#0a0a0a;padding:40px;max-width:780px;margin:0 auto;}
+  h1{color:#0284c7;border-bottom:3px solid #f5820a;padding-bottom:10px;letter-spacing:2px;}
+  h2{color:#dc2626;margin-top:24px;}
+  .meta{color:#555;font-size:13px;}
+  table{border-collapse:collapse;width:100%;margin-top:10px;font-size:12px;}
+  th,td{border:1px solid #ccc;padding:8px;text-align:left;}
+  th{background:#f1f5f9;}
+  .kpi{display:inline-block;margin:6px 12px 6px 0;padding:10px 14px;background:#f1f5f9;border-left:4px solid #0284c7;}
+  .footer{margin-top:30px;padding-top:14px;border-top:1px solid #ccc;color:#666;font-size:11px;text-align:center;}
+  </style></head><body>
+  <h1>⚙️ MECHGUARD AI — MACHINE REPORT</h1>
+  <div class="meta">Generated: ${r.generatedAt}<br>Machine: ${r.machine}</div>
+  <h2>Live Snapshot</h2>
+  <div>
+    <span class="kpi"><b>Temperature:</b> ${r.snapshot.temp.toFixed(1)} °C</span>
+    <span class="kpi"><b>Humidity:</b> ${r.snapshot.hum.toFixed(0)} %</span>
+    <span class="kpi"><b>Vib Count:</b> ${r.snapshot.vibCnt}</span>
+    <span class="kpi"><b>Vib Rate:</b> ${r.snapshot.vibR.toFixed(2)}/s</span>
+    <span class="kpi"><b>IR Count:</b> ${r.snapshot.irCnt}</span>
+    <span class="kpi"><b>IR Rate:</b> ${r.snapshot.irR.toFixed(2)}/s</span>
+    <span class="kpi"><b>Health:</b> ${r.snapshot.health.toFixed(0)} %</span>
+    <span class="kpi"><b>Efficiency:</b> ${r.snapshot.eff.toFixed(0)} %</span>
+    <span class="kpi"><b>Status:</b> ${r.snapshot.status}</span>
+  </div>
+  <h2>Daily Target</h2>
+  <p>Target: <b>${r.target||'Not Set'}</b> · Done: <b>${r.done}</b> · Accuracy: <b>${r.accuracy}%</b></p>
+  <h2>Recent Punching Records (Last 20)</h2>
+  <table><thead><tr><th>#</th><th>Date</th><th>Time</th><th>IR</th><th>Vib Rate</th><th>Health</th><th>Status</th></tr></thead>
+  <tbody>${r.recentPunches.map((p,i)=>`<tr><td>${i+1}</td><td>${fmtFullDate(p.t)}</td><td>${fmtTime(p.t)}</td><td>${p.ir}</td><td>${p.vibR}</td><td>${p.health}%</td><td>${p.status}</td></tr>`).join('')||'<tr><td colspan="7" style="text-align:center;color:#999;">No records</td></tr>'}</tbody></table>
+  <div class="footer">© MECHGUARD AI · Smart Industrial IoT Dashboard · Auto-Generated Report</div>
+  <script>window.print&&setTimeout(()=>window.print(),500);<\/script>
+  </body></html>`;
+  downloadFile(`MECHGUARD_Report_${Date.now()}.html`,html,'text/html');
+}
+
+function generateExcelReport(){
+  const r=buildReportContent();
+  const rows=[
+    ['MECHGUARD AI MACHINE REPORT'],
+    ['Generated',r.generatedAt],
+    ['Machine',r.machine],
+    [],
+    ['LIVE SNAPSHOT'],
+    ['Temperature (°C)',r.snapshot.temp.toFixed(1)],
+    ['Humidity (%)',r.snapshot.hum.toFixed(0)],
+    ['Vib Count',r.snapshot.vibCnt],
+    ['Vib Rate (/s)',r.snapshot.vibR.toFixed(2)],
+    ['IR Count',r.snapshot.irCnt],
+    ['IR Rate (/s)',r.snapshot.irR.toFixed(2)],
+    ['Health (%)',r.snapshot.health.toFixed(0)],
+    ['Efficiency (%)',r.snapshot.eff.toFixed(0)],
+    ['Status',r.snapshot.status],
+    [],
+    ['DAILY TARGET'],
+    ['Target',r.target||'Not Set'],
+    ['Done',r.done],
+    ['Accuracy (%)',r.accuracy],
+    [],
+    ['PUNCH HISTORY (LAST 20)'],
+    ['#','Date','Time','IR','VibRate','Health','Status'],
+    ...r.recentPunches.map((p,i)=>[i+1,fmtFullDate(p.t),fmtTime(p.t),p.ir,p.vibR,p.health,p.status])
+  ];
+  const csv=rows.map(r=>r.map(c=>{const v=String(c==null?'':c);return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v;}).join(',')).join('\n');
+  downloadFile(`MECHGUARD_Report_${Date.now()}.csv`,csv,'text/csv');
+}
+
+function showProgress(label, onDone){
+  const wrap=document.getElementById('rpProgressWrap'),fill=document.getElementById('rpProgressFill'),lbl=document.getElementById('rpProgressLbl');
+  wrap.classList.add('active'); lbl.textContent=label; fill.style.width='0%';
+  let p=0; const t=setInterval(()=>{p+=Math.random()*18+6; if(p>=100){p=100; clearInterval(t); fill.style.width='100%'; setTimeout(()=>{wrap.classList.remove('active'); onDone&&onDone();},350);} else fill.style.width=p+'%';},120);
+}
+
+function addReportToHistory(type,filename){
+  const arr=loadReportHistory();
+  arr.push({t:nowStamp(),type,filename});
+  saveReportHistory(arr);
+  renderReportHistory();
+  setRpStatus('REPORT GENERATED','#22d87a');
+}
+
+function setRpStatus(txt,color){
+  const el=document.getElementById('rpStatusText'); if(el) el.textContent=txt;
+  const dot=document.querySelector('#rpStatus .rp-dot'); if(dot){ dot.style.background=color; dot.style.boxShadow='0 0 8px '+color; }
+  const status=document.getElementById('rpStatus'); if(status){ status.style.color=color; status.style.borderColor=color+'55'; status.style.background=color+'1a'; }
+}
+
+function downloadReport(type){
+  setRpStatus('GENERATING '+type.toUpperCase(),'#ffb84d');
+  showProgress(`⏳ Building ${type.toUpperCase()} report...`,()=>{
+    const fname=`MECHGUARD_${type.toUpperCase()}_${Date.now()}`;
+    if(type==='pdf') generatePDFReport(); else generateExcelReport();
+    addReportToHistory(type,fname);
+  });
+}
+
+function generateSmartReport(){
+  setRpStatus('SMART ANALYSIS RUNNING','#9b6dff');
+  showProgress('🧠 Smart machine analytics in progress...',()=>{
+    generatePDFReport(); generateExcelReport();
+    addReportToHistory('pdf','SMART_PDF_'+Date.now());
+    addReportToHistory('xlsx','SMART_XLSX_'+Date.now());
+  });
+}
+
+function exportPunchHistory(){
+  setRpStatus('EXPORTING PUNCH DATA','#9b6dff');
+  showProgress('📤 Exporting punching history...',()=>{
+    const punches=loadPunchHistory();
+    const rows=[['#','Timestamp','Date','Time','IR Count','Vib Rate','Health %','Status']];
+    punches.forEach((p,i)=>rows.push([i+1,p.t,fmtFullDate(p.t),fmtTime(p.t),p.ir,p.vibR,p.health,p.status]));
+    const csv=rows.map(r=>r.map(c=>{const v=String(c==null?'':c);return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v;}).join(',')).join('\n');
+    downloadFile(`PUNCH_HISTORY_${Date.now()}.csv`,csv,'text/csv');
+    addReportToHistory('csv','PUNCH_HIST_'+Date.now());
+  });
+}
+
+function clearReportHistory(){
+  if(!confirm('Clear all report history & punching records?')) return;
+  localStorage.removeItem(LS_REPORT_HIST);
+  localStorage.removeItem(LS_PUNCH_HIST);
+  renderReportHistory(); renderPunchHistory(); renderHeatmap(); updatePunchStats();
+  setRpStatus('HISTORY CLEARED','#ff6b9d');
+}
+
+function renderReportHistory(){
+  const arr=loadReportHistory().slice().reverse();
+  const el=document.getElementById('rpHistoryList');
+  setText('rpTotalReports',arr.length);
+  if(arr.length===0){ el.innerHTML='<div class="rp-hist-item" style="justify-content:center;"><span style="color:#4a6280;font-style:italic;">No reports yet</span></div>'; setText('rpLastReport','—'); setText('rpLastReportSub','No reports yet'); return; }
+  setText('rpLastReport',fmtTime(arr[0].t));
+  setText('rpLastReportSub',fmtFullDate(arr[0].t));
+  el.innerHTML=arr.slice(0,12).map((r,i)=>{
+    const icon=r.type==='pdf'?'📄':r.type==='xlsx'?'📊':'📤';
+    return `<div class="rp-hist-item"><span class="rp-hist-icon">${icon}</span>
+      <div><div>${r.filename}</div><div class="rp-hist-meta">${fmtFullDate(r.t)} · ${fmtTime(r.t)}</div></div>
+      <span class="rp-hist-tag ${r.type}">${r.type.toUpperCase()}</span>
+      <span class="rp-hist-meta">#${arr.length-i}</span></div>`;
+  }).join('');
+}
+
+/* === Punch history capture (called on every IR change) === */
+function recordPunch(s){
+  if(!s) return;
+  const punches=loadPunchHistory();
+  punches.push({t:nowStamp(),ir:s.irCnt,vibR:s.vibR.toFixed(2),health:Math.round(s.health),status:s.status});
+  savePunchHistory(punches);
+  renderPunchHistory(); renderHeatmap(); updatePunchStats(); updatePhGraph();
+}
+
+function updatePunchStats(){
+  const punches=loadPunchHistory();
+  const today=new Date().toDateString();
+  const todays=punches.filter(p=>new Date(p.t).toDateString()===today);
+  setText('phTotalRecords',punches.length);
+  setText('phTotalToday',todays.length);
+  if(todays.length){
+    const last=todays[todays.length-1];
+    setText('phLastTime',fmtTime(last.t));
+    const ago=Math.max(0,Math.round((Date.now()-new Date(last.t).getTime())/1000));
+    setText('phLastAgo',ago<60?ago+'s ago':Math.floor(ago/60)+'m ago');
+  }
+  const target=getTarget(),done=lastIRCount;
+  const acc=target>0?Math.min(100,Math.round((done/target)*100)):100;
+  setText('phAccuracy',acc+'%');
+  const accEl=document.getElementById('phAccuracy'); if(accEl) accEl.style.color=acc>=80?'#22d87a':acc>=50?'#ffb84d':'#ff6b9d';
+}
+
+function renderPunchHistory(){
+  const punches=loadPunchHistory();
+  const q=(document.getElementById('phSearch')?.value||'').toLowerCase();
+  const f=document.getElementById('phFilter')?.value||'all';
+  const today=new Date().toDateString(); const hourAgo=Date.now()-3600000;
+  const filtered=punches.filter(p=>{
+    if(f==='today'&&new Date(p.t).toDateString()!==today) return false;
+    if(f==='hour'&&new Date(p.t).getTime()<hourAgo) return false;
+    if(f==='warn'&&!/WARN|CRIT/i.test(p.status||'')) return false;
+    if(q){ const blob=`${p.t} ${p.ir} ${p.vibR} ${p.health} ${p.status}`.toLowerCase(); if(!blob.includes(q)) return false; }
+    return true;
+  }).slice().reverse();
+  const tbody=document.getElementById('phTableBody');
+  if(!filtered.length){ tbody.innerHTML='<tr><td colspan="7" class="ph-empty">No matching records</td></tr>'; }
+  else tbody.innerHTML=filtered.slice(0,80).map((p,i)=>{
+    const cls=/CRIT/i.test(p.status)?'ph-tag-low':/WARN/i.test(p.status)?'ph-tag-warn':'ph-tag-ok';
+    return `<tr><td>${i+1}</td><td>${fmtFullDate(p.t)}</td><td>${fmtTime(p.t)}</td><td>${p.ir}</td><td>${p.vibR}/s</td><td>${p.health}%</td><td class="${cls}">${p.status}</td></tr>`;
+  }).join('');
+  const tl=document.getElementById('phTimeline');
+  if(tl){
+    const recent=punches.slice(-10).reverse();
+    tl.innerHTML=recent.length?recent.map(p=>`<div style="padding:5px 0;border-bottom:1px dashed rgba(0,212,255,0.08);">▸ <span style="color:#00d4ff;">${fmtTime(p.t)}</span> · IR <b style="color:#ff6b9d;">${p.ir}</b> · Vib ${p.vibR}/s · Health ${p.health}%</div>`).join(''):'<div style="color:#4a6280;font-style:italic;padding:8px 0;">No punches recorded yet</div>';
+  }
+}
+
+function renderHeatmap(){
+  const punches=loadPunchHistory();
+  const today=new Date().toDateString();
+  const buckets=new Array(24).fill(0);
+  punches.forEach(p=>{ if(new Date(p.t).toDateString()===today){ buckets[new Date(p.t).getHours()]++; } });
+  const max=Math.max(1,...buckets);
+  const el=document.getElementById('phHeatmap');
+  if(!el) return;
+  el.innerHTML=buckets.map((v,h)=>{
+    const r=v/max; const lvl=v===0?'':r>0.75?'l4':r>0.5?'l3':r>0.25?'l2':'l1';
+    return `<div class="ph-heatmap-cell ${lvl}" title="${h}:00 — ${v} punches"></div>`;
+  }).join('');
+}
+
+function updatePhGraph(){
+  const punches=loadPunchHistory().slice(-30);
+  if(!phChart){
+    const ctx=document.getElementById('phGraph')?.getContext('2d'); if(!ctx) return;
+    phChart=new Chart(ctx,{type:'line',data:{labels:punches.map(p=>fmtTime(p.t)),datasets:[{label:'IR Count',data:punches.map(p=>p.ir),borderColor:'#ff6b9d',backgroundColor:'rgba(255,107,157,0.15)',tension:.4,fill:true,pointRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#5a8a92',font:{family:'Share Tech Mono',size:9}}}},scales:{y:{ticks:{color:'#5a8a92',font:{size:9}},grid:{color:'rgba(0,212,255,0.06)'}},x:{ticks:{color:'#5a8a92',font:{size:9},maxTicksLimit:8},grid:{color:'rgba(0,212,255,0.06)'}}}}});
+  } else {
+    phChart.data.labels=punches.map(p=>fmtTime(p.t));
+    phChart.data.datasets[0].data=punches.map(p=>p.ir);
+    phChart.update('none');
+  }
+}
+
+/* Hook into live data — auto-record on every IR change */
+const _origApply=applyData;
+applyData=function(d){
+  _origApply(d);
+  if(lastSensorSnapshot && lastSensorSnapshot.irCnt!==lastRecordedIR){
+    lastRecordedIR=lastSensorSnapshot.irCnt;
+    recordPunch(lastSensorSnapshot);
+  }
+};
+
+/* Init on dashboard load */
+const _origInit=initDashboard;
+initDashboard=function(){
+  _origInit();
+  renderReportHistory(); renderPunchHistory(); renderHeatmap(); updatePunchStats(); updatePhGraph();
+  setInterval(updatePunchStats,5000);
+  // Daily auto report at 23:55
+  setInterval(()=>{ const d=new Date(); if(d.getHours()===23&&d.getMinutes()===55){ const last=localStorage.getItem('mechguard_daily_auto'); const today=d.toDateString(); if(last!==today){ localStorage.setItem('mechguard_daily_auto',today); generateExcelReport(); addReportToHistory('xlsx','DAILY_AUTO_'+Date.now()); } } },30000);
+};
+</script>
+
+</body>
+</html>
